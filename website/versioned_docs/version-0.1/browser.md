@@ -1,0 +1,93 @@
+---
+title: "Browser, no framework"
+description: "The @drmaroc/hashtoll package: the widget in a plain form, or a request the page builds itself."
+sidebar_position: 5
+custom_edit_url: https://github.com/drmaroc/hashtoll/blob/v0.1.1/typescript/core/README.md
+---
+
+<!-- Generated from typescript/core/README.md by scripts/sync-docs.mjs: edit that file, not this one. -->
+hashtoll in the browser, without a framework: fetch a challenge from the server, have it solved, and send the answer
+with a form. The server side is the Spring Boot starter, or any server that follows
+[the protocol](./protocol.md).
+
+The solving is done by the [ALTCHA](https://altcha.org) widget, pinned at version 3.9.0, the version the protocol
+follows. This package configures it for a self-hosted server: it fetches challenges from your server and sends nothing
+anywhere else.
+
+Node 22 or later to build; any browser with Web Crypto and custom elements to run.
+
+## A form
+
+The widget fills a hidden field, `hashtoll`, with the answer; the form sends it like any other field.
+
+```html
+<form method="post" action="/sign-up">
+  <input name="email" type="email" required>
+  <altcha-widget></altcha-widget>
+  <button>Sign up</button>
+</form>
+
+<script type="module">
+  import { setUpWidgets } from "@drmaroc/hashtoll";
+
+  await setUpWidgets(document.querySelectorAll("altcha-widget"), { challengeUrl: "/hashtoll/challenge" });
+</script>
+```
+
+Options (`WidgetOptions`):
+
+| Option | Default | |
+| --- | --- | --- |
+| `challengeUrl` | (required) | The server's challenge endpoint |
+| `field` | `hashtoll` | The field to fill: the server's `hashtoll.field` |
+| `start` | `onfocus` | When solving starts: `onfocus` (the form gets focus), `onload`, `onsubmit`, or `off` (the visitor ticks the box) |
+| `minimumTime` | `4000` | Shortest solving time in milliseconds: above the server's `hashtoll.minimum-time` (3 s by default) by the time a challenge request may take, since the widget counts from before it |
+| `language` | the browser's | The labels' language: the widget ships about 50 (`fr`, `ar`, `es`, …) |
+| `credentials` | `same-origin` | Whether the challenge request sends cookies |
+
+Labels in a language the widget does not ship, or wording of your own:
+
+```ts
+import { setLabels } from "@drmaroc/hashtoll";
+
+setLabels("fr", { label: "Je ne suis pas un robot", verifying: "Vérification…", verified: "Vérifié" });
+```
+
+The widget renders the `footer` label as HTML: pass only labels you wrote, never text from users or other untrusted
+sources.
+
+## A request the page builds itself
+
+Read the answer from the form and send it in a header, the server's `hashtoll.header`:
+
+```ts
+import { withAnswer } from "@drmaroc/hashtoll";
+
+const answer = new FormData(form).get("hashtoll") as string;
+await fetch("/sign-up", withAnswer({ method: "POST", body: JSON.stringify(data) }, answer));
+```
+
+`appendAnswer(formData, answer)` sets it in `FormData` or `URLSearchParams` instead. In a JSON body, put it in the
+top-level member `hashtoll`.
+
+## Without the widget
+
+For a native client, a worker of your own or a test:
+
+```ts
+import { encodeAnswer, fetchChallenge, solveChallenge } from "@drmaroc/hashtoll";
+
+const challenge = await fetchChallenge("/hashtoll/challenge");
+const solution = await solveChallenge(challenge); // Web Crypto, in this thread
+const answer = encodeAnswer(challenge, solution!);
+```
+
+`solveChallenge` takes an `AbortSignal`. It runs in the calling thread: in a page, prefer the widget, which spreads the
+work over workers and shows progress.
+
+## When the server refuses
+
+Every refusal looks the same: `400`, and with the Spring Boot starter and problem details on, the code
+`HASHTOLL_FAILED`. The answer may have expired or been used already: fetch a new challenge (reset the widget) and let
+the visitor send again.
+
