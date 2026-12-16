@@ -22,6 +22,27 @@ Node 22 or later.
 - The Javadoc is generated and copied into `static/api/java` by the Pages workflow only; locally, its links lead
   nowhere.
 
+## Search
+
+[`@easyops-cn/docusaurus-search-local`](https://github.com/easyops-cn/docusaurus-search-local) builds the search
+index with the site; searches run in the browser, with no outside service. The index covers the docs and pages, not
+the Javadoc. It is built by `npm run build` only: `npm start` has no search results.
+
+## Versions
+
+One docs version per released minor: releasing 1.2.0 cuts `1.2`, and 1.2.1 replaces it. The release workflow cuts it
+from the release tag with `scripts/version-docs.mjs` and adds it to the pull request that opens the next development
+version, so it is published when that is merged. The copies land in `versioned_docs/`, `versioned_sidebars/` and
+`versions.json`, which are committed: fix a released page there, and the current one in `docs/` (or in its original,
+for a copied page). Until the first version is cut, the site shows `master`; afterwards it shows the latest version
+by default, and `master` as **Next** (`/docs/next`), with a version menu in the navigation bar.
+
+```bash
+node scripts/version-docs.mjs 1.2.0   # by hand, if a release missed it
+```
+
+The Javadoc is `master`'s only, for every version.
+
 ## Another host
 
 The site is built for `https://drmaroc.github.io/hashtoll/`. To build it for another host, set `SITE_URL` and

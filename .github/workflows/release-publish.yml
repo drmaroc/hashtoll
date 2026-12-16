@@ -215,9 +215,57 @@ jobs:
             fi
           done
 
+  docs-version:
+    name: Cut the docs version
+    needs: release
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # Runs the site's dependencies, so it gets no write token: the files go to next-snapshot as an artifact.
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: v${{ needs.release.outputs.version }}
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+
+      # The versions already cut live on master; the release tag may be older than the last one.
+      - name: Versions already cut
+        run: |
+          set -euo pipefail
+          git fetch --quiet --depth=1 https://github.com/${{ github.repository }}.git master
+          rm -rf website/versions.json website/versioned_docs website/versioned_sidebars
+          for path in website/versions.json website/versioned_docs website/versioned_sidebars; do
+            if git cat-file -e "FETCH_HEAD:$path" 2>/dev/null; then
+              git restore --source=FETCH_HEAD --worktree -- "$path"
+            fi
+          done
+
+      - name: Cut
+        working-directory: website
+        env:
+          VERSION: ${{ needs.release.outputs.version }}
+        run: |
+          npm ci --ignore-scripts
+          node scripts/version-docs.mjs "$VERSION"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: docs-version
+          path: |
+            website/versions.json
+            website/versioned_docs
+            website/versioned_sidebars
+          retention-days: 1
+          if-no-files-found: error
+
   next-snapshot:
     name: Open the next development version
-    needs: [release, maven, npm]
+    needs: [release, maven, npm, docs-version]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     # GITHUB_TOKEN writes only when no release app is configured; the pull request then starts no CI.
@@ -249,6 +297,11 @@ jobs:
         with:
           node-version: "24"
 
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: docs-version
+          path: website
+
       - name: Open the pull request
         env:
           GH_TOKEN: ${{ steps.app.outputs.token || github.token }}
@@ -271,11 +324,11 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git switch --quiet -c "$branch"
-          git add pom.xml
+          git add pom.xml website/versions.json website/versioned_docs website/versioned_sidebars
           # chore(release): is left out of the release notes.
           git commit --quiet -m "chore(release): begin $next"
           git push --quiet origin "$branch"
           url=$(gh pr create --base master --head "$branch" --title "chore(release): begin $next" \
-            --body "Moves master to the next development version after \`v$VERSION\`, so later builds do not carry the released version. Changes \`<revision>\` in \`pom.xml\` only; the next release sets its own version.")
+            --body "Moves master to the next development version after \`v$VERSION\`, so later builds do not carry the released version. Changes \`<revision>\` in \`pom.xml\` (the next release sets its own version), and adds the docs version of \`v$VERSION\` to the site: one per minor, a patch replaces its minor's.")
           gh pr edit "$url" --add-label release >/dev/null 2>&1 || true
           echo "### Next development version: [$next]($url)" >> "$GITHUB_STEP_SUMMARY"

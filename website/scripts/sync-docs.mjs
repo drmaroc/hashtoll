@@ -4,9 +4,11 @@
  * Copies the documents that live next to the code into the site, so each is written once: the protocol, the browser
  * packages' READMEs and the security policy. Each gets front matter, loses its title (the page has one) and its
  * license section (the site has one), and has its links rewritten: to the matching page when the site has one, else
- * to the file on GitHub. The copies are git-ignored; this runs before `start` and `build`.
+ * to the file on GitHub, at master or at DOCS_REF (a release tag, when a docs version is cut). The copies are
+ * git-ignored; this runs before `start` and `build`.
  *
  *   node scripts/sync-docs.mjs
+ *   DOCS_REF=v1.2.0 node scripts/sync-docs.mjs
  */
 
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -15,8 +17,12 @@ import { fileURLToPath } from 'node:url';
 
 const site = join(dirname(fileURLToPath(import.meta.url)), '..');
 const repo = join(site, '..');
-const GITHUB = 'https://github.com/drmaroc/hashtoll/blob/master/';
-const GITHUB_TREE = 'https://github.com/drmaroc/hashtoll/tree/master/';
+const ref = process.env.DOCS_REF || 'master';
+if (!/^[\w.-]+$/.test(ref)) {
+  throw new Error(`DOCS_REF must be a branch or tag name, not ${JSON.stringify(ref)}`);
+}
+const GITHUB = `https://github.com/drmaroc/hashtoll/blob/${ref}/`;
+const GITHUB_TREE = `https://github.com/drmaroc/hashtoll/tree/${ref}/`;
 
 /** Repository files the site has a page for, by path from the repository root. */
 const PAGES = {
