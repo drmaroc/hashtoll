@@ -21,8 +21,10 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.jdbc.datasource.init.ResourceDatabasePopulator;
+import org.springframework.transaction.support.TransactionTemplate;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.postgresql.PostgreSQLContainer;
@@ -42,12 +44,14 @@ class JdbcUsedAnswersTest {
                     .asCompatibleSubstituteFor("postgres"));
 
     static JdbcTemplate jdbc;
+    static TransactionTemplate transaction;
 
     @BeforeAll
     static void createTables() throws Exception {
         DataSource dataSource = new DriverManagerDataSource(POSTGRES.getJdbcUrl(), POSTGRES.getUsername(),
                 POSTGRES.getPassword());
         jdbc = new JdbcTemplate(dataSource);
+        transaction = new TransactionTemplate(new DataSourceTransactionManager(dataSource));
 
         new ResourceDatabasePopulator(new ClassPathResource(JdbcUsedAnswers.SCHEMA)).execute(dataSource);
 
@@ -101,6 +105,36 @@ class JdbcUsedAnswersTest {
             }
             assertThat(marked).isEqualTo(1);
         }
+    }
+
+    @Test
+    void keepsTheSurroundingTransactionUsableAfterAReuse() {
+        JdbcUsedAnswers used = new JdbcUsedAnswers(jdbc, "hashtoll_used_answer");
+        String signature = signature('g');
+
+        transaction.executeWithoutResult(status -> {
+            assertThat(used.markUsed(signature, Instant.ofEpochSecond(2_000_000_000L))).isTrue();
+            assertThat(used.markUsed(signature, Instant.ofEpochSecond(2_000_000_000L))).isFalse();
+            // On PostgreSQL a failed statement aborts the transaction: this would fail without the savepoint.
+            assertThat(count(signature)).isOne();
+            assertThat(used.markUsed(signature('h'), Instant.ofEpochSecond(2_000_000_000L))).isTrue();
+        });
+
+        assertThat(count(signature)).isOne();
+        assertThat(count(signature('h'))).isOne();
+    }
+
+    @Test
+    void leavesARolledBackTransactionsMarksOut() {
+        JdbcUsedAnswers used = new JdbcUsedAnswers(jdbc, "hashtoll_used_answer");
+
+        transaction.executeWithoutResult(status -> {
+            assertThat(used.markUsed(signature('i'), Instant.ofEpochSecond(2_000_000_000L))).isTrue();
+            status.setRollbackOnly();
+        });
+
+        assertThat(count(signature('i'))).isZero();
+        assertThat(used.markUsed(signature('i'), Instant.ofEpochSecond(2_000_000_000L))).isTrue();
     }
 
     @Test

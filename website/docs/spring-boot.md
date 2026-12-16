@@ -122,8 +122,9 @@ databaseChangeLog:
 ```
 
 The table holds a challenge's signature and when it expires: no personal data. Rows are deleted one minute after they
-expire. Check answers outside your transactions, as `@HashtollRequired` does: on PostgreSQL, the duplicate-key error
-of a reused challenge aborts the surrounding transaction.
+expire. Check answers outside your transactions, as `@HashtollRequired` does: a challenge marked used in a transaction
+that is rolled back can be used again. Inside a transaction on the same `DataSource`, the row is inserted under a
+savepoint, so a reused challenge does not abort the transaction.
 
 To keep used challenges somewhere else, define a bean implementing `com.drmaroc.hashtoll.UsedAnswers`.
 
@@ -194,9 +195,9 @@ Two things to know:
   MockMvc mvc = MockMvcBuilders.webAppContextSetup(context).addFilters(body.getFilter()).build();
   ```
 
-- **JDBC store in a test transaction.** In a `@Transactional` test on PostgreSQL, the check runs in the test's
-  transaction, and a reused answer's duplicate key aborts it: every later database access of the test fails. Make the
-  reuse the test's last database access, or run that test without a transaction.
+- **JDBC store in a test transaction.** In a `@Transactional` test, the check runs in the test's transaction: the
+  challenges it marks used are rolled back with the test's data, and a reused answer is refused without aborting the
+  transaction, so the test can keep using the database.
 
 The [Javadoc of `hashtoll-test`](pathname:///api/java/test/index.html) describes the solver.
 
