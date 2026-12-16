@@ -47,6 +47,9 @@ import { setLabels } from "@drmaroc/hashtoll";
 setLabels("fr", { label: "Je ne suis pas un robot", verifying: "Vérification…", verified: "Vérifié" });
 ```
 
+The widget renders the `footer` label as HTML: pass only labels you wrote, never text from users or other untrusted
+sources.
+
 ## A request the page builds itself
 
 Read the answer from the form and send it in a header, the server's `hashtoll.header`:
