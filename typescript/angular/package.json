@@ -1,0 +1,44 @@
+{
+  "name": "@drmaroc/hashtoll-angular",
+  "version": "0.0.0-development",
+  "description": "An Angular component that solves a hashtoll challenge before a form is sent. Works with server-side rendering and Angular forms.",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/drmaroc/hashtoll.git",
+    "directory": "typescript/angular"
+  },
+  "sideEffects": false,
+  "publishConfig": {
+    "registry": "https://registry.npmjs.org/",
+    "access": "public",
+    "provenance": true
+  },
+  "scripts": {
+    "build": "ng build",
+    "typecheck": "tsc -p tsconfig.lib.json --noEmit && tsc -p tsconfig.spec.json --noEmit",
+    "test": "ng test --watch=false"
+  },
+  "dependencies": {
+    "@drmaroc/hashtoll": "0.0.0-development",
+    "tslib": "^2.3.0"
+  },
+  "peerDependencies": {
+    "@angular/core": "^22.0.0",
+    "@angular/forms": "^22.0.0"
+  },
+  "devDependencies": {
+    "@angular/build": "22.3.1",
+    "@angular/cli": "22.3.1",
+    "@angular/common": "22.3.3",
+    "@angular/compiler": "22.3.3",
+    "@angular/compiler-cli": "22.3.3",
+    "@angular/core": "22.3.3",
+    "@angular/forms": "22.3.3",
+    "@angular/platform-browser": "22.3.3",
+    "jsdom": "31.3.0",
+    "ng-packagr": "22.3.0",
+    "rxjs": "7.8.2",
+    "typescript": "6.0.3"
+  }
+}

@@ -23,6 +23,7 @@ yarn-error.log*
 /docs/protocol.md
 /docs/browser.md
 /docs/react.md
+/docs/angular.md
 /docs/security.md
 
 # Javadoc copied in by the Pages workflow

@@ -24,7 +24,7 @@ The packages are on Maven Central and the npm registry: no token or repository s
 **npm** (Node 22 or later to build):
 
 ```bash
-npm install @drmaroc/hashtoll-react
+npm install @drmaroc/hashtoll-react   # or @drmaroc/hashtoll-angular
 ```
 
 ## 2. Set the key
@@ -77,6 +77,8 @@ export function SignUp() {
 
 The component fetches a challenge as soon as the form is shown, solves it, and puts the answer in a hidden field named
 `hashtoll`. Keep the button disabled until the state is `ready`.
+
+With Angular, the component is a form control: see [Angular](./angular.md).
 
 ## Before production
 

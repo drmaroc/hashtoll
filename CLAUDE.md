@@ -5,7 +5,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Project Overview
 
 hashtoll: a self-hosted proof of work that refuses automated form submissions. One repository, one version, several
-packages: a plain Java core, a Spring Boot starter, a TypeScript core and a React component (Angular later). The
+packages: a plain Java core, a Spring Boot starter, a TypeScript core, a React component and an Angular component. The
 protocol in `protocol/README.md` is the contract between them; its test cases in `protocol/test-cases/` are run by
 every implementation.
 

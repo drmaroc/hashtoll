@@ -6,11 +6,12 @@
   "workspaces": [
     "core",
     "react",
+    "angular",
     "e2e"
   ],
   "scripts": {
     "build": "npm run build --workspaces",
-    "typecheck": "npm run build -w core -w react && npm run typecheck --workspaces",
+    "typecheck": "npm run build -w core -w react -w angular && npm run typecheck --workspaces",
     "test": "npm run test --workspaces --if-present",
     "e2e": "npm run e2e -w e2e"
   },

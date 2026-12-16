@@ -92,3 +92,40 @@ test.describe("a React page with the component", () => {
     await expect(component).toHaveAttribute("data-state", "ready");
   });
 });
+
+test.describe("an Angular page with the component, prerendered", () => {
+  // The page's <output> is a status too.
+  const status = (page: Page) => page.locator("hashtoll-challenge").getByRole("status");
+
+  test("is rendered on the server with its status and without the widget", async ({ request }) => {
+    const html = await (await request.get("/angular/index.html")).text();
+
+    expect(html).toContain('role="status"');
+    expect(html).toContain("Checking that this form is sent by a person");
+    expect(html).not.toContain("altcha-widget");
+  });
+
+  test("solves after hydration, enables the form, and each answer is accepted", async ({ page }) => {
+    await page.goto("/angular/index.html");
+    const submit = page.getByRole("button", { name: "Sign up" });
+    await expect(submit).toBeDisabled();
+
+    await expect(status(page)).toHaveText("Ready to send.");
+    await submit.click();
+    await expect(page.locator("output")).toHaveText("200 accepted");
+
+    // The page resets its form after sending: the component solves a new challenge, which is accepted too.
+    await expect(submit).toBeDisabled();
+    await expect(status(page)).toHaveText("Ready to send.");
+    await expect(submit).toBeEnabled();
+    await submit.click();
+    await expect(page.locator("output")).toHaveText("200 accepted, 200 accepted");
+  });
+
+  test("puts the answer in the hidden field too, for a form the browser sends", async ({ page }) => {
+    await page.goto("/angular/index.html");
+    await expect(status(page)).toHaveText("Ready to send.");
+
+    expect(await send(page)).toEqual({ status: 200, body: "accepted" });
+  });
+});

@@ -29,6 +29,7 @@ const PAGES = {
   'protocol/README.md': 'protocol.md',
   'typescript/core/README.md': 'browser.md',
   'typescript/react/README.md': 'react.md',
+  'typescript/angular/README.md': 'angular.md',
   'SECURITY.md': 'security.md',
 };
 
@@ -36,13 +37,15 @@ const PAGES = {
 const DIRECTORIES = new Set(['protocol/test-cases']);
 
 const SOURCES = [
-  { from: 'protocol/README.md', title: 'Protocol', position: 7,
+  { from: 'protocol/README.md', title: 'Protocol', position: 8,
     description: 'The contract between a server and the browser: the challenge, the work and the checks.' },
   { from: 'typescript/core/README.md', title: 'Browser, no framework', position: 5,
     description: 'The @drmaroc/hashtoll package: the widget in a plain form, or a request the page builds itself.' },
   { from: 'typescript/react/README.md', title: 'React', position: 6,
     description: 'The @drmaroc/hashtoll-react component for React and Next.js forms.' },
-  { from: 'SECURITY.md', title: 'Security', position: 8,
+  { from: 'typescript/angular/README.md', title: 'Angular', position: 7,
+    description: 'The @drmaroc/hashtoll-angular component for Angular forms, with server-side rendering.' },
+  { from: 'SECURITY.md', title: 'Security', position: 9,
     description: 'What hashtoll protects against, what to set up around it, and how to report a vulnerability.' },
 ];
 

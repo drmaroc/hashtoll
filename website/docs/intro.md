@@ -52,5 +52,6 @@ All released together, at one version.
 | `com.drmaroc.hashtoll:hashtoll-spring-boot-starter` | [Spring Boot](./spring-boot.md): settings, the challenge endpoint, `@HashtollRequired`, stores, metrics |
 | `@drmaroc/hashtoll` | [The browser](./browser.md), without a framework |
 | `@drmaroc/hashtoll-react` | [React](./react.md) and Next.js forms |
+| `@drmaroc/hashtoll-angular` | [Angular](./angular.md) forms, with server-side rendering |
 
 The challenge format is that of the [ALTCHA](https://altcha.org) widget, which the browser packages use to solve it.
