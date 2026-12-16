@@ -1,0 +1,81 @@
+# SPDX-License-Identifier: Apache-2.0
+name: Bug
+description: Something in hashtoll does not work as documented.
+type: Bug
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for reporting it. Leave out keys, tokens and real form data: a made-up example is enough.
+
+        **A security vulnerability does not belong here.** Report it privately, as [SECURITY.md](https://github.com/drmaroc/hashtoll/blob/master/SECURITY.md) describes.
+        Trouble installing or setting up hashtoll? Use the **Setup problem** form instead.
+
+  - type: dropdown
+    id: package
+    attributes:
+      label: Package
+      multiple: true
+      options:
+        - hashtoll-core (Java)
+        - hashtoll-spring-boot-starter
+        - "@drmaroc/hashtoll"
+        - "@drmaroc/hashtoll-react"
+        - "@drmaroc/hashtoll-angular"
+        - Protocol or test cases
+        - Documentation
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      placeholder: e.g. 0.2.0
+    validations:
+      required: true
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: Include the error message or the response, if there is one.
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: The smallest setup that shows it. A link to a repository is welcome.
+      placeholder: |
+        1. ...
+        2. ...
+        3. ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      placeholder: |
+        Java and Spring Boot versions:
+        Node version, framework and its version:
+        Browser and operating system:
+        Used-answers store (memory / jdbc) and database:
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: Remove keys, addresses and form content first.
+      render: text

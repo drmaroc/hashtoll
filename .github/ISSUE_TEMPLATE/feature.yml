@@ -1,0 +1,47 @@
+# SPDX-License-Identifier: Apache-2.0
+name: Feature request
+description: Suggest something hashtoll should do.
+type: Feature
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        hashtoll stays small and neutral: no third-party service, no data kept but used challenges, texts and theming from the application. A change to the protocol changes every package at once.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: What are you trying to do, and what stops you today?
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What you suggest
+      description: How it could work, from the point of view of someone using the package.
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives
+      description: Workarounds you use now, or other ways you considered.
+
+  - type: dropdown
+    id: package
+    attributes:
+      label: Package
+      multiple: true
+      options:
+        - hashtoll-core (Java)
+        - hashtoll-spring-boot-starter
+        - "@drmaroc/hashtoll"
+        - "@drmaroc/hashtoll-react"
+        - "@drmaroc/hashtoll-angular"
+        - Protocol
+        - Documentation
+        - A new package
