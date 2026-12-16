@@ -8,7 +8,7 @@ import { join } from 'node:path';
 import { after, before, describe, it } from 'node:test';
 
 import { parseCommit, readCommits, relevantCommits } from '../conventional.mjs';
-import { compareVersions, nextVersion, renderNotes, repositoryUrl } from '../release.mjs';
+import { compareVersions, nextSnapshot, nextVersion, renderNotes, repositoryUrl } from '../release.mjs';
 
 const commit = (subject, body = '', pr) => parseCommit({ sha: 'a'.repeat(40), subject, body }, pr);
 
@@ -120,6 +120,20 @@ describe('nextVersion', () => {
   it('compares versions numerically', () => {
     assert.ok(compareVersions('2026.10.10', '2026.10.9') > 0);
     assert.ok(compareVersions('v1.0.0', '1.0.0') === 0);
+  });
+});
+
+describe('nextSnapshot', () => {
+  it('is the next patch, as a snapshot', () => {
+    assert.equal(nextSnapshot('0.1.0'), '0.1.1-SNAPSHOT');
+    assert.equal(nextSnapshot('1.9.9'), '1.9.10-SNAPSHOT');
+    assert.equal(nextSnapshot('2026.12.0'), '2026.12.1-SNAPSHOT');
+  });
+
+  it('refuses anything but a release version', () => {
+    for (const version of ['v0.1.0', '0.1.0-SNAPSHOT', '0.1', '']) {
+      assert.throws(() => nextSnapshot(version), /not a release version/);
+    }
   });
 });
 

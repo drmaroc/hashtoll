@@ -8,6 +8,7 @@
  *   release.mjs next-version --scheme=calver|semver --range=<a..b> [--latest=1.2.3] [--today=YYYY-MM-DD]
  *   release.mjs latest-tag
  *   release.mjs check-version --version=<v> [--latest=<v>]
+ *   release.mjs next-snapshot --version=<v>
  *
  * Notes list what users notice — breaking changes, features, fixes — and keep
  * the rest in a collapsed Maintenance block, so nothing disappears silently.
@@ -162,6 +163,20 @@ export function nextVersion({ scheme, latest, commits, today = new Date() }) {
   throw new Error(`Unknown version scheme '${scheme}' (expected calver or semver).`);
 }
 
+/**
+ * The development version that follows a release: the next patch, as a Maven snapshot. Whatever the next release
+ * turns out to be, it is computed from the commits then; this only keeps builds after a release from carrying its
+ * version.
+ */
+export function nextSnapshot(version) {
+  const current = parseVersion(version);
+  if (!current || /^v/.test(version)) {
+    throw new Error(`'${version}' is not a release version (expected X.Y.Z).`);
+  }
+  const [major, minor, patch] = current;
+  return `${major}.${minor}.${patch + 1}-SNAPSHOT`;
+}
+
 /** The highest vX.Y.Z tag in the repository, prereleases left out; empty when there is none. */
 export function latestTag({ cwd } = {}) {
   const tags = execFileSync('git', ['tag', '--list', 'v[0-9]*'], { cwd, encoding: 'utf8' })
@@ -202,8 +217,10 @@ function main([command, ...argv]) {
       }
       return '';
     }
+    case 'next-snapshot':
+      return `${nextSnapshot(need('version'))}\n`;
     default:
-      throw new Error(`Unknown command '${command}' (notes, next-version, latest-tag, check-version).`);
+      throw new Error(`Unknown command '${command}' (notes, next-version, latest-tag, check-version, next-snapshot).`);
   }
 }
 
