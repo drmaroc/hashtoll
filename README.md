@@ -29,7 +29,7 @@ Under construction: the protocol, then the Java packages, then the browser packa
 
 ```bash
 ./mvnw verify                                  # Java packages
-(cd typescript && npm ci && npm run build)     # browser packages
+(cd typescript && npm ci && npm run build && npm test)   # browser packages
 ```
 
 Java 21 or later, Node 22 or later.
