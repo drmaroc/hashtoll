@@ -1,7 +1,7 @@
 {
   "name": "@drmaroc/hashtoll",
   "version": "0.0.0-development",
-  "description": "Fetches a hashtoll challenge and gives the answer a protected form sends. No framework.",
+  "description": "Fetches a hashtoll challenge, has it solved by the pinned ALTCHA widget or Web Crypto, and attaches the answer to a form or a request. No framework.",
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
@@ -27,7 +27,11 @@
   },
   "scripts": {
     "build": "tsc -p tsconfig.json",
-    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p test/tsconfig.json",
+    "test": "vitest run",
     "prepublishOnly": "npm run build"
+  },
+  "dependencies": {
+    "altcha": "3.9.0"
   }
 }

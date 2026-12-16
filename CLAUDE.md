@@ -17,7 +17,7 @@ internal links, issue numbers of other repositories, secrets or real data, in co
 ```bash
 ./mvnw verify                                   # Java packages
 ./mvnw -pl java/core test -Dtest=SomeTests      # one test class
-(cd typescript && npm ci && npm run build)      # browser packages
+(cd typescript && npm ci && npm run build && npm test)   # browser packages
 ```
 
 ## Rules
