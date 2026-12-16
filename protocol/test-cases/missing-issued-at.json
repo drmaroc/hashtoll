@@ -1,0 +1,9 @@
+{
+  "description": "Correctly signed, but without data.issuedAt.",
+  "key": "hashtoll-test-key-published-never-use-outside-tests",
+  "now": 1767225610,
+  "minimumSeconds": 3,
+  "used": [],
+  "answer": "eyJjaGFsbGVuZ2UiOnsicGFyYW1ldGVycyI6eyJhbGdvcml0aG0iOiJQQktERjIvU0hBLTI1NiIsImNvc3QiOjUwMDAsImV4cGlyZXNBdCI6MTc2NzIyNjIwMCwia2V5TGVuZ3RoIjozMiwia2V5UHJlZml4IjoiMjVkMzQzODM5NmM0MzI3ZTc3MzM1YzE1Nzk3MzFkNTIiLCJub25jZSI6IjZjM2EwZjFlOWIyZDRjNWE4ZTdmNjA3MTgyOTNhNGI1Iiwic2FsdCI6IjBmMWUyZDNjNGI1YTY5Nzg4Nzk2YTViNGMzZDJlMWYwIn0sInNpZ25hdHVyZSI6ImJlMzkwMWYyMDQzMDQzYTI1NDBhM2FiMTNmMjhlNGYyZWQ2NjQ3NDhlODkyNTgwNWVhNzEwZmM0NDNkNzExMDcifSwic29sdXRpb24iOnsiY291bnRlciI6NzMyMSwiZGVyaXZlZEtleSI6IjI1ZDM0MzgzOTZjNDMyN2U3NzMzNWMxNTc5NzMxZDUyYTBmYzA4NzIyNGZjNmE0ZTU2YmFmY2YwMGY5MzA3NWUiLCJ0aW1lIjo4MTIuNH19",
+  "expected": "refused"
+}

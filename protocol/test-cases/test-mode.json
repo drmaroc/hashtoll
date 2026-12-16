@@ -1,0 +1,9 @@
+{
+  "description": "The widget's test-mode answer, with no challenge or solution.",
+  "key": "hashtoll-test-key-published-never-use-outside-tests",
+  "now": 1767225610,
+  "minimumSeconds": 3,
+  "used": [],
+  "answer": "eyJjaGFsbGVuZ2UiOm51bGwsInNvbHV0aW9uIjpudWxsLCJ0ZXN0Ijp0cnVlfQ==",
+  "expected": "refused"
+}

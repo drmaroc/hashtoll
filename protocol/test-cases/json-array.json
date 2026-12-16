@@ -1,0 +1,9 @@
+{
+  "description": "The JSON is not an object.",
+  "key": "hashtoll-test-key-published-never-use-outside-tests",
+  "now": 1767225610,
+  "minimumSeconds": 3,
+  "used": [],
+  "answer": "W10=",
+  "expected": "refused"
+}

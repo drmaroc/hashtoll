@@ -1,0 +1,9 @@
+{
+  "description": "The challenge carries no signature.",
+  "key": "hashtoll-test-key-published-never-use-outside-tests",
+  "now": 1767225610,
+  "minimumSeconds": 3,
+  "used": [],
+  "answer": "eyJjaGFsbGVuZ2UiOnsicGFyYW1ldGVycyI6eyJhbGdvcml0aG0iOiJQQktERjIvU0hBLTI1NiIsImNvc3QiOjUwMDAsImRhdGEiOnsiaXNzdWVkQXQiOjE3NjcyMjU2MDB9LCJleHBpcmVzQXQiOjE3NjcyMjYyMDAsImtleUxlbmd0aCI6MzIsImtleVByZWZpeCI6IjI1ZDM0MzgzOTZjNDMyN2U3NzMzNWMxNTc5NzMxZDUyIiwibm9uY2UiOiI2YzNhMGYxZTliMmQ0YzVhOGU3ZjYwNzE4MjkzYTRiNSIsInNhbHQiOiIwZjFlMmQzYzRiNWE2OTc4ODc5NmE1YjRjM2QyZTFmMCJ9fSwic29sdXRpb24iOnsiY291bnRlciI6NzMyMSwiZGVyaXZlZEtleSI6IjI1ZDM0MzgzOTZjNDMyN2U3NzMzNWMxNTc5NzMxZDUyYTBmYzA4NzIyNGZjNmE0ZTU2YmFmY2YwMGY5MzA3NWUiLCJ0aW1lIjo4MTIuNH19",
+  "expected": "refused"
+}
