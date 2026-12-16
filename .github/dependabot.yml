@@ -22,6 +22,10 @@ updates:
       interval: weekly
       day: sunday
       time: "05:00"
+    ignore:
+      # The Node types follow the oldest Node supported (engines: 22), raised by hand with it.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
     commit-message:
       prefix: build
       include: scope
