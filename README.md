@@ -116,8 +116,8 @@ All released together, at one version.
 
 Every package is released at the same version, to Maven Central and the npm registry: see the
 [releases](https://github.com/drmaroc/hashtoll/releases). Neither needs a token or a repository setting. Every
-release is on GitHub Packages too (which needs a GitHub token with `read:packages`); releases before 0.1.1 are there
-only.
+release is on GitHub Packages too (which needs a GitHub token with `read:packages`). 0.1.0 is on the npm registry
+and GitHub Packages, not on Maven Central.
 
 **Java** (Java 21 or later):
 
