@@ -105,10 +105,21 @@ jobs:
           git add --intent-to-add protocol/test-cases
           git diff --exit-code -- protocol/test-cases
 
+  release-scripts:
+    name: Release scripts
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+      - run: node --test ".github/scripts/release/test/*.test.mjs"
+
   ci-passed:
     name: CI passed
     if: always()
-    needs: [java, typescript, e2e, protocol]
+    needs: [java, typescript, e2e, protocol, release-scripts]
     runs-on: ubuntu-latest
     steps:
       - run: |

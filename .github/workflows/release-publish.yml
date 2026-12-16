@@ -1,0 +1,193 @@
+# SPDX-License-Identifier: Apache-2.0
+name: "📦 Release · publish"
+
+# Step 2 of a release: the release pull request opened by release-prepare.yml, once merged into master, is tagged,
+# its notes are published as a GitHub release, and the packages are published at that version to GitHub Packages.
+# Every other closed pull request skips every job.
+#
+# Every package is released at the one version (the parent pom's ${revision}). Re-running failed jobs resumes a
+# release: the tag and the GitHub release are kept, and each package a registry already holds at that version is
+# skipped (neither registry overwrites one).
+on:
+  pull_request:
+    types: [closed]
+    branches:
+      - master
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-publish
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Tag and release
+    # Only what release-prepare.yml made: release/v<version>, from this repository, merged.
+    if: >-
+      github.event.pull_request.merged == true &&
+      startsWith(github.event.pull_request.head.ref, 'release/v') &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: read
+    outputs:
+      version: ${{ steps.verify.outputs.version }}
+      tag: ${{ steps.verify.outputs.tag }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      SHA: ${{ github.event.pull_request.merge_commit_sha }}
+      HEAD_REF: ${{ github.event.pull_request.head.ref }}
+      PR_NUMBER: ${{ github.event.pull_request.number }}
+      PR_AUTHOR_TYPE: ${{ github.event.pull_request.user.type }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.merge_commit_sha }}
+
+      - name: Verify this is a prepared release
+        id: verify
+        run: |
+          set -euo pipefail
+          fail() { echo "::error::$* Not tagging or publishing."; exit 1; }
+          version=$(sed -n -E 's#.*<revision>([^<]+)</revision>.*#\1#p' pom.xml | head -n1)
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || fail "'$version' in pom.xml is not a release version."
+          [ "$HEAD_REF" = "release/v$version" ] \
+            || fail "Merged branch '$HEAD_REF' does not match the version $version (expected release/v$version)."
+          [ "$PR_AUTHOR_TYPE" = Bot ] || fail "The pull request was opened by a $PR_AUTHOR_TYPE, not by Release · prepare."
+          bump=$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER/commits" \
+            | jq -rs --arg v "$version" 'add | .[]
+                | select(.commit.message == "chore(release): bump version to \($v)")
+                | select(.commit.author.email == "github-actions[bot]@users.noreply.github.com")
+                | .sha' | head -n1)
+          [ -n "$bump" ] || fail "No 'chore(release): bump version to $version' commit from Release · prepare."
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "tag=v$version" >> "$GITHUB_OUTPUT"
+
+      - name: Create the tag and GitHub release
+        env:
+          TAG: ${{ steps.verify.outputs.tag }}
+          # Data, never interpolated into the script: a pull request body is user text.
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: |
+          set -euo pipefail
+          refs=$(git ls-remote origin "refs/tags/$TAG" "refs/tags/$TAG^{}")
+          tagged=$(awk '/\^\{\}$/{print $1}' <<<"$refs")
+          [ -n "$tagged" ] || tagged=$(awk 'NR==1{print $1}' <<<"$refs")
+          if [ -n "$tagged" ] && [ "$tagged" != "$SHA" ]; then
+            echo "::error::$TAG already exists at $tagged, not at this merge ($SHA). Not publishing."
+            exit 1
+          fi
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "::notice::$TAG is already released at this merge — continuing (a re-run)."
+          else
+            printf '%s' "$PR_BODY" \
+              | awk '/<!-- release-notes:start -->/{f=1;next} /<!-- release-notes:end -->/{f=0} f' > notes.md
+            args=(--title "$TAG" --latest)
+            if [ -n "$tagged" ]; then args+=(--verify-tag); else args+=(--target "$SHA"); fi
+            if [ -s notes.md ]; then args+=(--notes-file notes.md); else args+=(--generate-notes); fi
+            gh release create "$TAG" "${args[@]}"
+          fi
+          echo "### Released [$TAG]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/tag/$TAG)" >> "$GITHUB_STEP_SUMMARY"
+
+  maven:
+    name: Publish the Java packages
+    needs: release
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # Publish the tag, not the merge event that produced it.
+          ref: ${{ needs.release.outputs.tag }}
+
+      - uses: actions/setup-java@v6
+        with:
+          java-version: "21"
+          distribution: temurin
+          cache: maven
+          server-id: github
+          server-username: GITHUB_ACTOR
+          server-password: GITHUB_TOKEN
+
+      # The parent pom, the core and the starter; the end-to-end test server is never published.
+      - name: Deploy
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          OWNER: ${{ github.repository_owner }}
+          VERSION: ${{ needs.release.outputs.version }}
+        run: |
+          set -euo pipefail
+          published() {
+            local out
+            if out=$(gh api --paginate "orgs/$OWNER/packages/maven/com.drmaroc.hashtoll.$1/versions" --jq '.[].name' 2>&1); then
+              grep -qxF "$VERSION" <<<"$out"
+            elif grep -q "HTTP 404" <<<"$out"; then
+              return 1
+            else
+              echo "::error::Could not list the versions of $1: $out"
+              exit 1
+            fi
+          }
+          projects=()
+          for artifact in hashtoll-parent hashtoll-core hashtoll-spring-boot-starter; do
+            if published "$artifact"; then
+              echo "$artifact $VERSION is already published."
+            else
+              projects+=(":$artifact")
+            fi
+          done
+          if [ ${#projects[@]} -eq 0 ]; then
+            exit 0
+          fi
+          # Install everything first, so a module deployed alone finds the others in the local repository.
+          ./mvnw -B -ntp install -DskipTests
+          ./mvnw -B -ntp deploy -DskipTests -pl "$(IFS=,; echo "${projects[*]}")"
+
+  npm:
+    name: Publish the npm packages
+    needs: release
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      packages: write
+    defaults:
+      run:
+        working-directory: typescript
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.release.outputs.tag }}
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          registry-url: https://npm.pkg.github.com
+          scope: "@drmaroc"
+
+      - name: Publish
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ needs.release.outputs.version }}
+        run: |
+          set -euo pipefail
+          npm ci
+          # package.json carries no version of its own: the tag is the one version, the component needs the core at it.
+          npm pkg set version="$VERSION" -w core -w react
+          npm pkg set "dependencies.@drmaroc/hashtoll=$VERSION" -w react
+          for workspace in core react; do
+            name=$(node -p "require('./$workspace/package.json').name")
+            if npm view "$name@$VERSION" version >/dev/null 2>&1; then
+              echo "$name@$VERSION is already published."
+            else
+              npm publish -w "$workspace"
+            fi
+          done
