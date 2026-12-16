@@ -2,7 +2,7 @@
 title: "React"
 description: "The @drmaroc/hashtoll-react component for React and Next.js forms."
 sidebar_position: 6
-custom_edit_url: https://github.com/drmaroc/hashtoll/blob/v0.2.0/typescript/react/README.md
+custom_edit_url: https://github.com/drmaroc/hashtoll/blob/v0.2.1/typescript/react/README.md
 ---
 
 <!-- Generated from typescript/react/README.md by scripts/sync-docs.mjs: edit that file, not this one. -->

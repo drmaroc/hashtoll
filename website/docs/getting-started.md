@@ -17,7 +17,7 @@ The packages are on Maven Central and the npm registry: no token or repository s
 <dependency>
   <groupId>com.drmaroc.hashtoll</groupId>
   <artifactId>hashtoll-spring-boot-starter</artifactId>
-  <version>0.2.0</version>
+  <version>0.2.1</version>
 </dependency>
 ```
 

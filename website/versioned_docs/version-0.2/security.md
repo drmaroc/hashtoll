@@ -2,7 +2,7 @@
 title: "Security"
 description: "What hashtoll protects against, what to set up around it, and how to report a vulnerability."
 sidebar_position: 9
-custom_edit_url: https://github.com/drmaroc/hashtoll/blob/v0.2.0/SECURITY.md
+custom_edit_url: https://github.com/drmaroc/hashtoll/blob/v0.2.1/SECURITY.md
 ---
 
 <!-- Generated from SECURITY.md by scripts/sync-docs.mjs: edit that file, not this one. -->

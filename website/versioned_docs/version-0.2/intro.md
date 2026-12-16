@@ -50,6 +50,7 @@ All released together, at one version.
 | --- | --- |
 | `com.drmaroc.hashtoll:hashtoll-core` | [Plain Java](./java.md): issuing and checking challenges in any Java application, no dependency beyond the JDK |
 | `com.drmaroc.hashtoll:hashtoll-spring-boot-starter` | [Spring Boot](./spring-boot.md): settings, the challenge endpoint, `@HashtollRequired`, stores, metrics |
+| `com.drmaroc.hashtoll:hashtoll-test` | [A solver for tests](./spring-boot.md#testing): answers an application accepts, in test scope only |
 | `@drmaroc/hashtoll` | [The browser](./browser.md), without a framework |
 | `@drmaroc/hashtoll-react` | [React](./react.md) and Next.js forms |
 | `@drmaroc/hashtoll-angular` | [Angular](./angular.md) forms, with server-side rendering |

@@ -2,7 +2,7 @@
 title: "Angular"
 description: "The @drmaroc/hashtoll-angular component for Angular forms, with server-side rendering."
 sidebar_position: 7
-custom_edit_url: https://github.com/drmaroc/hashtoll/blob/v0.2.0/typescript/angular/README.md
+custom_edit_url: https://github.com/drmaroc/hashtoll/blob/v0.2.1/typescript/angular/README.md
 ---
 
 <!-- Generated from typescript/angular/README.md by scripts/sync-docs.mjs: edit that file, not this one. -->

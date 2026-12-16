@@ -2,7 +2,7 @@
 title: "Browser, no framework"
 description: "The @drmaroc/hashtoll package: the widget in a plain form, or a request the page builds itself."
 sidebar_position: 5
-custom_edit_url: https://github.com/drmaroc/hashtoll/blob/v0.2.0/typescript/core/README.md
+custom_edit_url: https://github.com/drmaroc/hashtoll/blob/v0.2.1/typescript/core/README.md
 ---
 
 <!-- Generated from typescript/core/README.md by scripts/sync-docs.mjs: edit that file, not this one. -->
