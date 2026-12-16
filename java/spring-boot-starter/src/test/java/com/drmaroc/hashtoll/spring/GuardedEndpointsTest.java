@@ -101,6 +101,49 @@ class GuardedEndpointsTest {
     }
 
     @Test
+    void readsTheAnswerFromAJsonBodyOfAnyJsonType() throws Exception {
+        mvc.perform(post("/json").contentType("application/vnd.sample+json; charset=UTF-8")
+                        .content("{\"name\":\"Ada\",\"hashtoll\":\"" + TestAnswers.fresh() + "\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.name").value("Ada"));
+    }
+
+    @Test
+    void readsNoBodyThatIsNotJson() throws Exception {
+        String body = "{\"hashtoll\":\"" + TestAnswers.fresh() + "\"}";
+        expectRefused(mvc.perform(post("/optional-body").contentType(MediaType.TEXT_PLAIN).content(body)));
+        expectRefused(mvc.perform(post("/optional-body").content(body)));
+        expectRefused(mvc.perform(post("/optional-body").contentType("not a media type").content(body)));
+    }
+
+    @Test
+    void acceptsAJsonBodyUpToTheLimit() throws Exception {
+        String answer = TestAnswers.fresh();
+        String body = paddedJson(answer, 64 * 1024);
+        assertThat(body).hasSize(64 * 1024);
+        mvc.perform(post("/json").contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    void refusesAJsonBodyOverTheLimitEvenWithAGoodAnswer() throws Exception {
+        String answer = TestAnswers.fresh();
+        expectRefused(mvc.perform(post("/json").contentType(MediaType.APPLICATION_JSON)
+                .content(paddedJson(answer, 64 * 1024 + 1))));
+        // The answer was never read, so it is still good: in the header, the same large body goes through.
+        mvc.perform(post("/json").header("Hashtoll", answer).contentType(MediaType.APPLICATION_JSON)
+                        .content(paddedJson(answer, 64 * 1024 + 1)))
+                .andExpect(status().isOk());
+    }
+
+    /** A JSON object of exactly {@code length} bytes carrying {@code answer}. */
+    private static String paddedJson(String answer, int length) {
+        String start = "{\"hashtoll\":\"" + answer + "\",\"padding\":\"";
+        String end = "\"}";
+        return start + "x".repeat(length - start.length() - end.length()) + end;
+    }
+
+    @Test
     void refusesAnEmptyBodyEvenWhenTheBodyIsOptional() throws Exception {
         expectRefused(mvc.perform(post("/optional-body")));
         expectRefused(mvc.perform(post("/optional-body").contentType(MediaType.APPLICATION_JSON)));

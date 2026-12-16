@@ -170,12 +170,12 @@ public class HashtollAutoConfiguration {
         @Bean
         WebMvcConfigurer hashtollWebMvcConfigurer(HashtollProperties properties, HashtollGuard guard,
                 ObjectProvider<JsonAnswerReader> json) {
-            JsonAnswerReader reader = json.getIfAvailable();
+            HashtollInterceptor interceptor = new HashtollInterceptor(guard, properties.header(), properties.field(),
+                    json.getIfAvailable(), properties.maxBodySize().toBytes());
             return new WebMvcConfigurer() {
                 @Override
                 public void addInterceptors(InterceptorRegistry registry) {
-                    registry.addInterceptor(
-                            new HashtollInterceptor(guard, properties.header(), properties.field(), reader));
+                    registry.addInterceptor(interceptor);
                 }
             };
         }

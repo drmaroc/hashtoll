@@ -17,3 +17,14 @@ hashtoll makes automated submission costly; it does not tell a person from a pro
 hand, or someone willing to pay the computing for many answers, still gets through: use it with a rate limit. Its
 security rests on the signing key staying secret and on each answer being accepted once; reading the code gives an
 attacker nothing more.
+
+What to set up around it:
+
+- **A rate limit** on the challenge endpoint and on every protected endpoint. Each challenge and each answer costs
+  the server one key derivation.
+- **The JDBC store in production.** The memory store fails closed: once full, it refuses every answer until the used
+  ones expire.
+- **The answer in the header for large bodies.** A JSON body is read to find the answer only up to
+  `hashtoll.max-body-size` (64 KB by default); a larger one is refused.
+- **Labels you wrote.** The widget renders its `footer` label as HTML: never pass text from users or other untrusted
+  sources to `setLabels`. The React component's `labels` are rendered as text.

@@ -37,10 +37,20 @@
  * for every reason. Which check refused is counted in metrics only ({@code hashtoll.answers.checked}, tagged
  * {@code outcome}); the starter writes no log line about a request, and never an answer, an address or form content.
  *
- * <h2>Behind a proxy</h2>
+ * <h2>Limits to set around it</h2>
  *
- * <p>The starter does not look at addresses. To limit how often one client may fetch challenges or submit forms,
- * rate-limit by address in front of the application or in it, and trust forwarded addresses only from your own
- * proxy.
+ * <ul>
+ *   <li><b>A rate limit.</b> The starter does not look at addresses. Each call to the challenge endpoint costs the
+ *       server one key derivation, and each answer one more: limit how often one client may fetch challenges and
+ *       submit forms, by address, in front of the application or in it, and trust forwarded addresses only from your
+ *       own proxy.</li>
+ *   <li><b>The JDBC store in production.</b> The memory store refuses every answer once it holds
+ *       {@code hashtoll.memory.max-size} used challenges, until they expire: it fails closed, so a client that solves
+ *       answers fast enough can keep others out. Use {@code hashtoll.store=jdbc} with the rate limit above.</li>
+ *   <li><b>The size of a JSON body.</b> When the answer is not in the header, a JSON body is read to find it, up to
+ *       {@code hashtoll.max-body-size} (64 KB by default); a larger body is refused, and not read when it declares
+ *       its length. Send the answer in the header for endpoints that take larger bodies. Only JSON bodies
+ *       ({@code application/json}, {@code application/*+json}) are read.</li>
+ * </ul>
  */
 package com.drmaroc.hashtoll.spring;

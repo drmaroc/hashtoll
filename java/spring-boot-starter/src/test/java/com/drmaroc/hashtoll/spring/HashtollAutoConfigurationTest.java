@@ -82,6 +82,14 @@ class HashtollAutoConfigurationTest {
     }
 
     @Test
+    void refusesToStartWithABodyLimitOutOfLimits() {
+        web.withPropertyValues("hashtoll.key=" + SECRET, "hashtoll.max-body-size=0").run(context ->
+                assertThat(context).getFailure().rootCause().hasMessageContaining("hashtoll.max-body-size"));
+        web.withPropertyValues("hashtoll.key=" + SECRET, "hashtoll.max-body-size=2GB").run(context ->
+                assertThat(context).getFailure().rootCause().hasMessageContaining("hashtoll.max-body-size"));
+    }
+
+    @Test
     void neverShowsTheKeysInTheProperties() {
         web.withPropertyValues("hashtoll.key=" + SECRET, "hashtoll.previous-key=" + SECRET + "-old").run(context ->
                 assertThat(context.getBean(HashtollProperties.class).toString())

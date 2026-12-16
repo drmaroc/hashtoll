@@ -121,6 +121,9 @@ export async function loadWidget(): Promise<void> {
  * Sets the widget's labels for one language, over its own (English when it has none for that language). Call it after
  * {@link loadWidget}; widgets already shown pick the labels up.
  *
+ * The widget renders the `footer` label as HTML: pass only labels you wrote, never text from users or other untrusted
+ * sources.
+ *
  * @example
  * ```ts
  * setLabels("fr", { label: "Je ne suis pas un robot", verifying: "Vérification…", verified: "Vérifié" });
