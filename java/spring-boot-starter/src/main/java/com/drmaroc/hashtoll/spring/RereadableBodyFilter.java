@@ -23,8 +23,8 @@ import org.springframework.web.filter.OncePerRequestFilter;
  * Makes request bodies readable twice, so {@link HashtollInterceptor} can read the answer from a JSON body before the
  * handler runs, and the handler still receives the whole body.
  *
- * <p>The wrapper costs nothing until the interceptor asks for the body: only then is it read into memory, once, and
- * later reads replay it. Requests the interceptor does not read pass through untouched.
+ * <p>The wrapper costs nothing until the interceptor asks for the body: only then is it read into memory, once and up
+ * to a limit, and later reads replay it. Requests the interceptor does not read pass through untouched.
  */
 final class RereadableBodyFilter extends OncePerRequestFilter {
 
@@ -34,24 +34,36 @@ final class RereadableBodyFilter extends OncePerRequestFilter {
         chain.doFilter(new RereadableBodyRequest(request), response);
     }
 
-    /** A request whose body can be read by {@link #body()} and then again by anyone. */
+    /** A request whose body can be read by {@link #body(int)} and then again by anyone. */
     static final class RereadableBodyRequest extends HttpServletRequestWrapper {
 
         private byte[] body;
+        private boolean tooLarge;
 
         RereadableBodyRequest(HttpServletRequest request) {
             super(request);
         }
 
         /**
-         * Reads the whole body, once; later reads of the request replay it.
+         * Reads the whole body, once, if it is at most {@code limit} bytes; later reads of the request replay it. A body
+         * that declares a larger length is not read at all; one that turns out larger is read only past the limit.
          *
-         * @return the body's bytes, empty when there is none
+         * @param limit the most bytes read into memory
+         * @return the body's bytes, empty when there is none, or {@code null} when it is larger than {@code limit}
          * @throws IOException if the body cannot be read
          */
-        synchronized byte[] body() throws IOException {
-            if (body == null) {
-                body = super.getInputStream().readAllBytes();
+        synchronized byte[] body(int limit) throws IOException {
+            if (body == null && !tooLarge) {
+                if (getContentLengthLong() > limit) {
+                    tooLarge = true;
+                    return null;
+                }
+                byte[] read = super.getInputStream().readNBytes(limit + 1);
+                if (read.length > limit) {
+                    tooLarge = true;
+                    return null;
+                }
+                body = read;
             }
             return body;
         }

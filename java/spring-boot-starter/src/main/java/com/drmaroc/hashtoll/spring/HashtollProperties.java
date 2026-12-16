@@ -9,6 +9,7 @@ import com.drmaroc.hashtoll.Settings;
 import java.time.Duration;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.boot.context.properties.bind.DefaultValue;
+import org.springframework.util.unit.DataSize;
 
 /**
  * The {@code hashtoll.*} settings.
@@ -38,6 +39,8 @@ import org.springframework.boot.context.properties.bind.DefaultValue;
  * @param header        the request header that may carry the answer. Default {@code Hashtoll}
  * @param field         the form field, or top-level JSON member of the request body, that may carry the answer.
  *                      Default {@code hashtoll}
+ * @param maxBodySize   the largest JSON body read to find the answer, when no header carries it: a larger body is
+ *                      refused without being read. Send the answer in the header for larger bodies. Default 64 KB
  * @param store         where used challenges are remembered. Default {@link Store#MEMORY}
  * @param purgeInterval how often expired used challenges are forgotten. Default 1 minute
  * @param memory        settings of the {@link Store#MEMORY} store
@@ -56,6 +59,7 @@ public record HashtollProperties(
         @DefaultValue("/hashtoll/challenge") String challengePath,
         @DefaultValue("Hashtoll") String header,
         @DefaultValue("hashtoll") String field,
+        @DefaultValue("64KB") DataSize maxBodySize,
         @DefaultValue("memory") Store store,
         @DefaultValue("1m") Duration purgeInterval,
         @DefaultValue Memory memory,
@@ -83,7 +87,7 @@ public record HashtollProperties(
                 + ", previousKey=" + (previousKey == null ? "unset" : "[redacted]")
                 + ", cost=" + cost + ", counterMin=" + counterMin + ", counterMax=" + counterMax
                 + ", expiry=" + expiry + ", minimumTime=" + minimumTime + ", challengePath=" + challengePath
-                + ", header=" + header + ", field=" + field + ", store=" + store
+                + ", header=" + header + ", field=" + field + ", maxBodySize=" + maxBodySize + ", store=" + store
                 + ", purgeInterval=" + purgeInterval + ", memory=" + memory + ", jdbc=" + jdbc + "]";
     }
 
