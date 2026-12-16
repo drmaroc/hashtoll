@@ -1,22 +1,36 @@
 {
   "name": "hashtoll-e2e",
   "private": true,
-  "description": "Browser tests: the pinned widget, through both browser packages, against the Spring Boot starter.",
+  "description": "Browser tests: the pinned widget, through every browser package, against the Spring Boot starter.",
   "license": "Apache-2.0",
   "type": "module",
   "scripts": {
-    "build": "vite build",
+    "build": "vite build && ng build",
     "typecheck": "tsc -p tsconfig.json",
     "e2e": "playwright test"
   },
   "dependencies": {
+    "@angular/common": "22.3.3",
+    "@angular/compiler": "22.3.3",
+    "@angular/core": "22.3.3",
+    "@angular/forms": "22.3.3",
+    "@angular/platform-browser": "22.3.3",
+    "@angular/platform-server": "22.3.3",
+    "@angular/router": "22.3.3",
+    "@angular/ssr": "22.3.1",
     "@drmaroc/hashtoll": "0.0.0-development",
     "@drmaroc/hashtoll-react": "0.0.0-development",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "rxjs": "7.8.2",
+    "tslib": "2.9.1"
   },
   "devDependencies": {
+    "@angular/build": "22.3.1",
+    "@angular/cli": "22.3.1",
+    "@angular/compiler-cli": "22.3.3",
     "@playwright/test": "1.66.0",
+    "typescript": "6.0.3",
     "vite": "8.4.4"
   }
 }

@@ -8,6 +8,8 @@ release.properties
 ### Node ###
 node_modules/
 dist/
+.angular/
+out-tsc/
 coverage/
 test-results/
 playwright-report/

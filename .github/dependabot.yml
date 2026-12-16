@@ -26,6 +26,10 @@ updates:
       # The Node types follow the oldest Node supported (engines: 22), raised by hand with it.
       - dependency-name: "@types/node"
         update-types: ["version-update:semver-major"]
+      # Angular's compiler supports one TypeScript minor, so the TypeScript of the Angular package and page is
+      # raised by hand with Angular; the root one too, as Dependabot cannot tell them apart.
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
     commit-message:
       prefix: build
       include: scope
@@ -33,9 +37,12 @@ updates:
     groups:
       npm-minor-patch:
         patterns: ["*"]
-        # The widget comes alone, so its pull request shows what the browser tests say about it.
-        exclude-patterns: ["altcha"]
+        # The widget comes alone, so its pull request shows what the browser tests say about it; Angular in its group.
+        exclude-patterns: ["altcha", "@angular/*", "@angular-devkit/*", "ng-packagr"]
         update-types: [minor, patch]
+      # Angular's packages move together, majors included.
+      angular:
+        patterns: ["@angular/*", "@angular-devkit/*", "ng-packagr"]
 
   - package-ecosystem: npm
     directory: /website

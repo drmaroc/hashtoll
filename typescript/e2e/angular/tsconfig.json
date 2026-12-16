@@ -1,0 +1,19 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "outDir": "../out-tsc",
+    "declaration": false,
+    "declarationMap": false,
+    "experimentalDecorators": true,
+    "types": [],
+    "paths": {
+      "@drmaroc/hashtoll-angular": ["../../angular/dist"]
+    }
+  },
+  "angularCompilerOptions": {
+    "strictInjectionParameters": true,
+    "strictInputAccessModifiers": true,
+    "strictTemplates": true
+  },
+  "files": ["main.ts", "main.server.ts"]
+}

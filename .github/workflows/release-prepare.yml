@@ -123,7 +123,7 @@ jobs:
           {
             echo "Release **$VERSION**${LATEST:+ — the previous release is \`$LATEST\`}."
             echo
-            echo "Merging this pull request tags \`v$VERSION\`, publishes the notes below as a GitHub release, then publishes the Java packages (\`hashtoll-core\`, \`hashtoll-spring-boot-starter\`) and the npm packages (\`@drmaroc/hashtoll\`, \`@drmaroc/hashtoll-react\`) at this version to Maven Central and the npm registry, where no version can be removed or replaced, and to GitHub Packages."
+            echo "Merging this pull request tags \`v$VERSION\`, publishes the notes below as a GitHub release, then publishes the Java packages (\`hashtoll-core\`, \`hashtoll-spring-boot-starter\`) and the npm packages (\`@drmaroc/hashtoll\`, \`@drmaroc/hashtoll-react\`, \`@drmaroc/hashtoll-angular\`) at this version to Maven Central and the npm registry, where no version can be removed or replaced, and to GitHub Packages."
             echo
             echo "The release body is read from this description at merge time: edit the notes between the markers to change what ships."
             echo

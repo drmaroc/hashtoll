@@ -111,6 +111,7 @@ All released together, at one version.
 | [`com.drmaroc.hashtoll:hashtoll-spring-boot-starter`](java/spring-boot-starter/src/main/java/com/drmaroc/hashtoll/spring/package-info.java) | Spring Boot 4: settings, the challenge endpoint, `@HashtollRequired`, memory and JDBC stores for used answers, Micrometer metrics |
 | [`@drmaroc/hashtoll`](typescript/core/README.md) | The browser, without a framework: fetching a challenge, solving it, attaching the answer to a form or a request |
 | [`@drmaroc/hashtoll-react`](typescript/react/README.md) | A React 19 component for forms, usable in Next.js client components |
+| [`@drmaroc/hashtoll-angular`](typescript/angular/README.md) | An Angular 22 component for forms, a form control, with server-side rendering |
 
 ## Installing
 
@@ -132,7 +133,9 @@ and GitHub Packages, not on Maven Central.
 **Browser** (Node 22 or later to build):
 
 ```bash
-npm install @drmaroc/hashtoll-react   # React; or @drmaroc/hashtoll, without a framework
+npm install @drmaroc/hashtoll-react     # React
+npm install @drmaroc/hashtoll-angular   # Angular
+npm install @drmaroc/hashtoll           # without a framework
 ```
 
 Every file on Maven Central is signed, and every npm package carries a provenance statement linking it to the release
@@ -153,7 +156,7 @@ workflow run that built it (`npm audit signatures` checks it).
 | --- | --- |
 | [`protocol/`](protocol/README.md) | The protocol, the contract between server and browser, and its shared test cases |
 | `java/core`, `java/spring-boot-starter` | The Java packages; `java/e2e-server` is the server of the browser tests, never published |
-| `typescript/core`, `typescript/react` | The browser packages; `typescript/e2e` holds the browser tests (Playwright) |
+| `typescript/core`, `typescript/react`, `typescript/angular` | The browser packages; `typescript/e2e` holds the browser tests (Playwright) |
 | [`website/`](website/README.md) | The documentation site (Docusaurus), deployed to GitHub Pages |
 
 ### Building

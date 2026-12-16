@@ -2,7 +2,7 @@
 name: "📦 Release · dist-tag"
 
 # Adds, moves or removes a dist-tag of the npm packages on the npm registry, through trusted publishing (OIDC): to put
-# `latest` back on an earlier version, or point another tag at one. Both packages share one version, so both are tagged
+# `latest` back on an earlier version, or point another tag at one. The packages share one version, so all are tagged
 # unless one is picked. The trusted publisher of this workflow on npmjs should allow dist-tag changes only; the one of
 # release-publish.yml, staged publishing only. GitHub Packages is left as published.
 on:
@@ -27,10 +27,11 @@ on:
         description: Package
         type: choice
         options:
-          - both
+          - all
           - "@drmaroc/hashtoll"
           - "@drmaroc/hashtoll-react"
-        default: both
+          - "@drmaroc/hashtoll-angular"
+        default: all
 
 permissions:
   contents: read
@@ -77,12 +78,19 @@ jobs:
       - name: Change the dist-tag
         run: |
           set -euo pipefail
-          if [ "$PACKAGE" = both ]; then
+          if [ "$PACKAGE" = all ]; then
             packages=("@drmaroc/hashtoll" "@drmaroc/hashtoll-react")
+            # The Angular package came later: versions before it have no Angular package to tag.
+            angular="@drmaroc/hashtoll-angular"
+            if npm view "$angular${VERSION:+@$VERSION}" version 2>/dev/null | grep -q .; then
+              packages+=("$angular")
+            else
+              echo "::notice::$angular${VERSION:+@$VERSION} is not on the npm registry: left out."
+            fi
           else
             packages=("$PACKAGE")
           fi
-          # Every package must have the version before any tag moves: the two stay in step.
+          # Every package must have the version before any tag moves: they stay in step.
           if [ "$ACTION" = add ]; then
             for package in "${packages[@]}"; do
               npm view "$package@$VERSION" version >/dev/null 2>&1 \
@@ -102,7 +110,7 @@ jobs:
         run: |
           {
             echo "### Dist-tags"
-            for package in "@drmaroc/hashtoll" "@drmaroc/hashtoll-react"; do
+            for package in "@drmaroc/hashtoll" "@drmaroc/hashtoll-react" "@drmaroc/hashtoll-angular"; do
               echo
               echo "**$package**"
               echo '```'
