@@ -32,7 +32,7 @@ Under construction: the protocol, then the Java packages, then the browser packa
 (cd typescript && npm ci && npm run build)     # browser packages
 ```
 
-Java 21 or later, Node 24 or later.
+Java 21 or later, Node 22 or later.
 
 ## License
 
