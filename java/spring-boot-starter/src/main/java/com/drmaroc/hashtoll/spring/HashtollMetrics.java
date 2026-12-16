@@ -13,8 +13,9 @@ import com.drmaroc.hashtoll.Outcome;
  * <ul>
  *   <li>{@value #ISSUED}: challenges issued;</li>
  *   <li>{@value #CHECKED}: answers checked, tagged {@code outcome} with {@code accepted} or the refusal
- *       ({@code refused_malformed}, {@code refused_signature}, …). By reason in metrics only: no response or log line
- *       tells which check refused.</li>
+ *       ({@code refused_malformed}, {@code refused_signature}, …), or {@code error} when the store of used challenges
+ *       failed and the answer was refused. By reason in metrics only: no response or log line tells which check
+ *       refused.</li>
  * </ul>
  */
 interface HashtollMetrics {
@@ -34,6 +35,10 @@ interface HashtollMetrics {
         @Override
         public void checked(Outcome outcome) {
         }
+
+        @Override
+        public void failed() {
+        }
     };
 
     /** Counts one challenge issued. */
@@ -45,4 +50,7 @@ interface HashtollMetrics {
      * @param outcome how the check ended
      */
     void checked(Outcome outcome);
+
+    /** Counts one answer refused because the store of used challenges failed. */
+    void failed();
 }

@@ -6,6 +6,7 @@ package com.drmaroc.hashtoll.spring;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.drmaroc.hashtoll.UsedAnswers;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
@@ -99,13 +100,17 @@ class JdbcUsedAnswersTest {
     }
 
     @Test
-    void purgesOnlyExpiredRows() {
+    void purgesRowsOnlyAGraceAfterTheyExpire() {
         JdbcUsedAnswers used = new JdbcUsedAnswers(jdbc, "hashtoll_used_answer");
         used.markUsed(signature('e'), Instant.ofEpochSecond(1_000));
         used.markUsed(signature('f'), Instant.ofEpochSecond(3_000));
 
-        used.purgeExpired(Instant.ofEpochSecond(2_000));
+        // An answer to "e" is still accepted at 1 000.9 s: its row must survive a purge then, and for the grace.
+        used.purgeExpired(Instant.ofEpochSecond(1_000, 900_000_000));
+        used.purgeExpired(Instant.ofEpochSecond(1_000).plus(UsedAnswers.PURGE_GRACE));
+        assertThat(count(signature('e'))).isOne();
 
+        used.purgeExpired(Instant.ofEpochSecond(1_001).plus(UsedAnswers.PURGE_GRACE));
         assertThat(count(signature('e'))).isZero();
         assertThat(count(signature('f'))).isOne();
         assertThat(used.markUsed(signature('f'), Instant.ofEpochSecond(3_000))).isFalse();

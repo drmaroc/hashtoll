@@ -35,7 +35,8 @@ class HashtollAutoConfigurationTest {
             assertThat(context).hasSingleBean(HashtollGuard.class);
             assertThat(context).hasSingleBean(InMemoryUsedAnswers.class);
             assertThat(context).hasSingleBean(UsedAnswersPurger.class);
-            assertThat(context).hasSingleBean(HashtollRequestBodyAdvice.class);
+            assertThat(context).hasSingleBean(JsonAnswerReader.class);
+            assertThat(context).hasBean("hashtollRereadableBodyFilter");
             assertThat(context).hasBean("hashtollChallengeEndpoint");
             assertThat(context.getBean("hashtollChallengeEndpoint")).isInstanceOf(RouterFunction.class);
         });
@@ -46,7 +47,7 @@ class HashtollAutoConfigurationTest {
         plain.withPropertyValues("hashtoll.key=" + SECRET).run(context -> {
             assertThat(context).hasSingleBean(HashtollGuard.class);
             assertThat(context).doesNotHaveBean("hashtollChallengeEndpoint");
-            assertThat(context).doesNotHaveBean(HashtollRequestBodyAdvice.class);
+            assertThat(context).doesNotHaveBean(JsonAnswerReader.class);
         });
     }
 

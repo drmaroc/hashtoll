@@ -20,8 +20,10 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
+import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.Ordered;
 import org.springframework.http.CacheControl;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -167,25 +169,33 @@ public class HashtollAutoConfiguration {
 
         @Bean
         WebMvcConfigurer hashtollWebMvcConfigurer(HashtollProperties properties, HashtollGuard guard,
-                ObjectProvider<HashtollRequestBodyAdvice> bodyAdvice) {
-            boolean bodySupported = bodyAdvice.getIfAvailable() != null;
+                ObjectProvider<JsonAnswerReader> json) {
+            JsonAnswerReader reader = json.getIfAvailable();
             return new WebMvcConfigurer() {
                 @Override
                 public void addInterceptors(InterceptorRegistry registry) {
                     registry.addInterceptor(
-                            new HashtollInterceptor(guard, properties.header(), properties.field(), bodySupported));
+                            new HashtollInterceptor(guard, properties.header(), properties.field(), reader));
                 }
             };
         }
 
-        /** Answers in JSON bodies, when Jackson is present. */
+        /** Answers in JSON bodies, when Jackson is present: the body is made readable twice for them. */
         @Configuration(proxyBeanMethods = false)
         @ConditionalOnClass(name = "tools.jackson.databind.json.JsonMapper")
         static class JsonBody {
 
             @Bean
-            HashtollRequestBodyAdvice hashtollRequestBodyAdvice(HashtollProperties properties, HashtollGuard guard) {
-                return new HashtollRequestBodyAdvice(guard, properties.field());
+            JsonAnswerReader hashtollJsonAnswerReader(HashtollProperties properties) {
+                return new JsonAnswerReader(properties.field());
+            }
+
+            @Bean
+            FilterRegistrationBean<RereadableBodyFilter> hashtollRereadableBodyFilter() {
+                FilterRegistrationBean<RereadableBodyFilter> registration =
+                        new FilterRegistrationBean<>(new RereadableBodyFilter());
+                registration.setOrder(Ordered.HIGHEST_PRECEDENCE);
+                return registration;
             }
         }
     }

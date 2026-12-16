@@ -5,28 +5,33 @@
 package com.drmaroc.hashtoll.spring;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.asyncDispatch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.request;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.drmaroc.hashtoll.spring.sample.SampleApplication;
 import io.micrometer.core.instrument.MeterRegistry;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.ResultActions;
-import org.springframework.test.web.servlet.setup.MockMvcBuilders;
-import org.springframework.web.context.WebApplicationContext;
 
-/** The starter in a running Spring MVC application: the endpoint and the guard, through HTTP. */
+/**
+ * The starter in a running Spring MVC application: the endpoint and the guard, through HTTP, with the application's
+ * filters registered as a server would.
+ */
+@AutoConfigureMockMvc
 @SpringBootTest(classes = SampleApplication.class, properties = "spring.mvc.problemdetails.enabled=true")
 class GuardedEndpointsTest {
 
@@ -37,17 +42,10 @@ class GuardedEndpointsTest {
     }
 
     @Autowired
-    WebApplicationContext context;
-
-    @Autowired
     MeterRegistry meters;
 
+    @Autowired
     MockMvc mvc;
-
-    @BeforeEach
-    void setUp() {
-        mvc = MockMvcBuilders.webAppContextSetup(context).build();
-    }
 
     @Test
     void servesChallengesThatAreNotCached() throws Exception {
@@ -106,6 +104,30 @@ class GuardedEndpointsTest {
     void refusesAnEmptyBodyEvenWhenTheBodyIsOptional() throws Exception {
         expectRefused(mvc.perform(post("/optional-body")));
         expectRefused(mvc.perform(post("/optional-body").contentType(MediaType.APPLICATION_JSON)));
+    }
+
+    @Test
+    void neverRunsAGuardedHandlerWhoseBodyArgumentSpringWouldLeaveNull() throws Exception {
+        // No Content-Type and no body: Spring binds null without reading anything, so the check must not depend on it.
+        expectRefused(mvc.perform(post("/optional-object")));
+        expectRefused(mvc.perform(post("/entity")));
+        expectRefused(mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
+                .delete("/optional-object").contentType("application/x-unknown").content("x")));
+
+        mvc.perform(post("/optional-object").header("Hashtoll", TestAnswers.fresh())).andExpect(status().isOk());
+        mvc.perform(post("/entity").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"hashtoll\":\"" + TestAnswers.fresh() + "\"}"))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    void checksAnAsyncHandlerOnceAndLetsItsCompletionThrough() throws Exception {
+        MvcResult started = mvc.perform(post("/async").header("Hashtoll", TestAnswers.fresh()))
+                .andExpect(request().asyncStarted())
+                .andReturn();
+        mvc.perform(asyncDispatch(started))
+                .andExpect(status().isOk())
+                .andExpect(content().string("async ran"));
     }
 
     @Test

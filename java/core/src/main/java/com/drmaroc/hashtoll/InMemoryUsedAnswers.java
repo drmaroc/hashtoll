@@ -22,7 +22,8 @@ import java.util.concurrent.ConcurrentMap;
  * {@linkplain Settings#expiry() expiry}. Under concurrent calls the size may pass the bound by up to the number of
  * threads.
  *
- * <p>Thread-safe. Expired marks are forgotten when the store is full or when {@link #purgeExpired} is called.
+ * <p>Thread-safe. Marks are forgotten {@link #PURGE_GRACE} after they expire, when the store is full or when
+ * {@link #purgeExpired} is called.
  */
 public final class InMemoryUsedAnswers implements UsedAnswers {
 
@@ -62,7 +63,8 @@ public final class InMemoryUsedAnswers implements UsedAnswers {
     /**
      * {@inheritDoc}
      *
-     * <p>When the store is full, expired marks are forgotten first; if it is still full, returns {@code false}.
+     * <p>When the store is full, marks past their grace are forgotten first; if it is still full, returns
+     * {@code false}.
      *
      * @throws NullPointerException if an argument is {@code null}
      */
@@ -81,7 +83,8 @@ public final class InMemoryUsedAnswers implements UsedAnswers {
 
     @Override
     public void purgeExpired(Instant now) {
-        used.values().removeIf(expiresAt -> expiresAt.isBefore(now));
+        Instant limit = now.minus(PURGE_GRACE);
+        used.values().removeIf(expiresAt -> expiresAt.isBefore(limit));
     }
 
     /**

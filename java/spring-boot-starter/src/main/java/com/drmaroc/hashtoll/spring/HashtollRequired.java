@@ -24,14 +24,16 @@ import java.lang.annotation.Target;
  *   <li>the request header {@code hashtoll.header} ({@code Hashtoll} by default);</li>
  *   <li>for a form ({@code application/x-www-form-urlencoded} or {@code multipart/form-data}), the field
  *       {@code hashtoll.field} ({@code hashtoll} by default);</li>
- *   <li>for a handler with a {@code @RequestBody} or {@code HttpEntity} argument, the top-level string member
- *       {@code hashtoll.field} of the JSON body. The body is read once: the handler receives the same bytes. Leave
- *       the member in the class the body binds to, or let unknown members be ignored (Spring Boot's default).</li>
+ *   <li>otherwise, the top-level string member {@code hashtoll.field} of a JSON body (with Jackson). The body is read
+ *       into memory once, before the handler, and replayed to it, so the handler receives it whole. Leave the member
+ *       in the class the body binds to, or let unknown members be ignored (Spring Boot's default).</li>
  * </ol>
  *
- * <p>An answer that is missing or refused stops the request with {@link HashtollRefusedException} before the handler
- * runs, whatever the reason. Each accepted answer is used up: the client fetches a new challenge for its next
- * request.
+ * <p>The answer is checked before the handler's arguments are resolved, so the handler never runs unchecked, whatever
+ * its arguments. An answer that is missing or refused stops the request with {@link HashtollRefusedException},
+ * whatever the reason. Each accepted answer is used up: the client fetches a new challenge for its next request. An
+ * accepted request is checked once: its later dispatches (an async handler completing, a forward) are not checked
+ * again.
  *
  * <p>On a class, it applies to every handler method of the class. It has no effect when {@code hashtoll.enabled} is
  * {@code false}.

@@ -9,6 +9,8 @@ import com.drmaroc.hashtoll.Challenge;
 import com.drmaroc.hashtoll.Challenges;
 import com.drmaroc.hashtoll.Outcome;
 import java.util.Objects;
+import org.apache.commons.logging.Log;
+import org.apache.commons.logging.LogFactory;
 
 /**
  * Issues challenges and requires answers, counting both: the starter's entry point to the core.
@@ -23,6 +25,8 @@ import java.util.Objects;
  * <p>Thread-safe.
  */
 public final class HashtollGuard {
+
+    private static final Log LOG = LogFactory.getLog(HashtollGuard.class);
 
     private final Challenges challenges;
     private final Answers answers;
@@ -48,11 +52,22 @@ public final class HashtollGuard {
     /**
      * Checks an answer and uses it up, or refuses.
      *
+     * <p>When the store of used challenges fails, the answer is refused like any other, with a warning in the log
+     * (without anything from the request) and the {@code error} outcome in metrics. Answering differently, with a
+     * server error for example, would tell a client that its answer had passed every check before the store.
+     *
      * @param answer the answer as the client sent it, or {@code null} when it sent none
      * @throws HashtollRefusedException when the answer is missing or refused, the same for every reason
      */
     public void require(String answer) {
-        Outcome outcome = answers.check(answer);
+        Outcome outcome;
+        try {
+            outcome = answers.check(answer);
+        } catch (RuntimeException e) {
+            metrics.failed();
+            LOG.warn("hashtoll: the store of used challenges failed; the answer was refused", e);
+            throw new HashtollRefusedException();
+        }
         metrics.checked(outcome);
         if (!outcome.accepted()) {
             throw new HashtollRefusedException();

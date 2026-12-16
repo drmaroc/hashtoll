@@ -11,10 +11,14 @@ import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.Map;
+import java.util.concurrent.Callable;
+import org.springframework.http.HttpEntity;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.annotation.Bean;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -59,6 +63,24 @@ public class SampleApplication {
         @HashtollRequired
         String optionalBody(@RequestBody(required = false) String body) {
             return "ran";
+        }
+
+        @RequestMapping(path = "/optional-object", method = {RequestMethod.POST, RequestMethod.DELETE})
+        @HashtollRequired
+        String optionalObject(@RequestBody(required = false) Map<String, Object> body) {
+            return "ran";
+        }
+
+        @PostMapping("/entity")
+        @HashtollRequired
+        String entity(HttpEntity<Map<String, Object>> entity) {
+            return "ran";
+        }
+
+        @PostMapping("/async")
+        @HashtollRequired
+        Callable<String> async() {
+            return () -> "async ran";
         }
 
         @PostMapping("/no-body")

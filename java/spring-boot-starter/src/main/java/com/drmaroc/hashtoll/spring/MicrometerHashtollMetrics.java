@@ -35,4 +35,9 @@ final class MicrometerHashtollMetrics implements HashtollMetrics {
     public void checked(Outcome outcome) {
         registry.ifAvailable(r -> r.counter(CHECKED, "outcome", outcome.name().toLowerCase(Locale.ROOT)).increment());
     }
+
+    @Override
+    public void failed() {
+        registry.ifAvailable(r -> r.counter(CHECKED, "outcome", "error").increment());
+    }
 }

@@ -26,8 +26,8 @@ import org.springframework.jdbc.core.JdbcTemplate;
  * set {@code hashtoll.jdbc.table} and adapt the file.
  *
  * <p><b>How it works.</b> {@link #markUsed} inserts a row; the primary key makes it atomic across instances, and a
- * duplicate means the challenge was used. {@link #purgeExpired} deletes rows that have expired; the starter calls it
- * every {@code hashtoll.purge-interval}.
+ * duplicate means the challenge was used. {@link #purgeExpired} deletes rows that expired more than
+ * {@link #PURGE_GRACE} ago; the starter calls it every {@code hashtoll.purge-interval}.
  *
  * <p><b>Transactions.</b> Call it outside the application's transactions, as {@link HashtollRequired} does by
  * checking before the handler runs: on some databases, PostgreSQL among them, the duplicate-key error of a reused
@@ -81,6 +81,6 @@ public final class JdbcUsedAnswers implements UsedAnswers {
 
     @Override
     public void purgeExpired(Instant now) {
-        jdbc.update(delete, OffsetDateTime.ofInstant(now, ZoneOffset.UTC));
+        jdbc.update(delete, OffsetDateTime.ofInstant(now.minus(PURGE_GRACE), ZoneOffset.UTC));
     }
 }

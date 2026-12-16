@@ -16,8 +16,8 @@ import org.springframework.context.SmartLifecycle;
 
 /**
  * Forgets expired used challenges every {@code hashtoll.purge-interval}, on one daemon thread of its own, so the
- * application needs no scheduling set up. Purging never changes which answers are accepted: it only keeps the store
- * small.
+ * application needs no scheduling set up. Stores keep each mark {@link UsedAnswers#PURGE_GRACE} past its expiry, so
+ * purging never changes which answers are accepted: it only keeps the store small.
  */
 final class UsedAnswersPurger implements SmartLifecycle {
 
