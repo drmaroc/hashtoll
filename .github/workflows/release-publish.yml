@@ -9,7 +9,8 @@ name: "📦 Release · publish"
 #
 # Every package is released at the one version (the parent pom's ${revision}). Re-running failed jobs resumes a
 # release: the tag and the GitHub release are kept, and each package a registry already holds at that version is
-# skipped (neither registry overwrites one, and nothing published there can be removed).
+# skipped (neither registry overwrites one, and nothing published there can be removed). A re-run uses the workflow
+# as it was at the release; to resume with this workflow as it is on master, run it by hand with the release's tag.
 #
 # Once every package is out, a pull request moves master to the next development version (the next patch, as a
 # snapshot), so later builds do not carry the released version. It is opened with the release GitHub App's token, like
@@ -19,6 +20,12 @@ on:
     types: [closed]
     branches:
       - master
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Resume the publication of this release, e.g. v0.1.1 (its GitHub release must exist)"
+        required: true
+        type: string
 
 permissions:
   contents: read
@@ -30,19 +37,22 @@ concurrency:
 jobs:
   release:
     name: Tag and release
-    # Only what release-prepare.yml made: release/v<version>, from this repository, merged.
+    # Only what release-prepare.yml made: release/v<version>, from this repository, merged; or, run by hand from
+    # master, a release already tagged and published.
     if: >-
-      github.event.pull_request.merged == true &&
-      startsWith(github.event.pull_request.head.ref, 'release/v') &&
-      github.event.pull_request.head.repo.full_name == github.repository
+      (github.event_name == 'pull_request' &&
+       github.event.pull_request.merged == true &&
+       startsWith(github.event.pull_request.head.ref, 'release/v') &&
+       github.event.pull_request.head.repo.full_name == github.repository) ||
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master')
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
       contents: write
       pull-requests: read
     outputs:
-      version: ${{ steps.verify.outputs.version }}
-      tag: ${{ steps.verify.outputs.tag }}
+      version: ${{ steps.verify.outputs.version || steps.resume.outputs.version }}
+      tag: ${{ steps.verify.outputs.tag || steps.resume.outputs.tag }}
     env:
       GH_TOKEN: ${{ github.token }}
       SHA: ${{ github.event.pull_request.merge_commit_sha }}
@@ -51,11 +61,13 @@ jobs:
       PR_AUTHOR_TYPE: ${{ github.event.pull_request.user.type }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: github.event_name == 'pull_request'
         with:
           ref: ${{ github.event.pull_request.merge_commit_sha }}
 
       - name: Verify this is a prepared release
         id: verify
+        if: github.event_name == 'pull_request'
         run: |
           set -euo pipefail
           fail() { echo "::error::$* Not tagging or publishing."; exit 1; }
@@ -74,6 +86,7 @@ jobs:
           echo "tag=v$version" >> "$GITHUB_OUTPUT"
 
       - name: Create the tag and GitHub release
+        if: github.event_name == 'pull_request'
         env:
           TAG: ${{ steps.verify.outputs.tag }}
           # Data, never interpolated into the script: a pull request body is user text.
@@ -98,6 +111,26 @@ jobs:
             gh release create "$TAG" "${args[@]}"
           fi
           echo "### Released [$TAG]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/tag/$TAG)" >> "$GITHUB_STEP_SUMMARY"
+
+      # Run by hand: only a release this workflow already tagged and published, at the version its tag carries.
+      - name: Verify this is a published release
+        id: resume
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          TAG: ${{ inputs.tag }}
+          # No checkout here: gh needs the repository named.
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          fail() { echo "::error::$* Not publishing."; exit 1; }
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || fail "'$TAG' is not a release tag (v<major>.<minor>.<patch>)."
+          gh release view "$TAG" >/dev/null 2>&1 || fail "$TAG has no GitHub release: only a published release is resumed."
+          git init --quiet . && git fetch --quiet --depth=1 "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" "refs/tags/$TAG"
+          version=$(git show FETCH_HEAD:pom.xml | sed -n -E 's#.*<revision>([^<]+)</revision>.*#\1#p' | head -n1)
+          [ "v$version" = "$TAG" ] || fail "pom.xml at $TAG carries '$version'."
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "### Resuming [$TAG]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/tag/$TAG)" >> "$GITHUB_STEP_SUMMARY"
 
   maven:
     name: Publish the Java packages to Maven Central
@@ -323,7 +356,7 @@ jobs:
             if npm view "@drmaroc/$name@$VERSION" version >/dev/null 2>&1; then
               echo "@drmaroc/$name@$VERSION is already published."
             else
-              npm publish --ignore-scripts "packages/drmaroc-$name-$VERSION.tgz"
+              npm publish --ignore-scripts "./packages/drmaroc-$name-$VERSION.tgz"
             fi
           done
 
@@ -358,7 +391,7 @@ jobs:
             if npm view "@drmaroc/$name@$VERSION" version >/dev/null 2>&1; then
               echo "@drmaroc/$name@$VERSION is already published."
             else
-              npm publish --ignore-scripts "packages/drmaroc-$name-$VERSION.tgz"
+              npm publish --ignore-scripts "./packages/drmaroc-$name-$VERSION.tgz"
             fi
           done
 
