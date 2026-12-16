@@ -1,11 +1,101 @@
-# hashtoll
+<p align="center">
+  <img src="assets/logo.svg" alt="" width="96" height="96">
+</p>
 
-A self-hosted proof of work that refuses automated form submissions. Before a form is sent, the browser spends about
-a second finding the number that solves a challenge the server signed; the server checks the answer and refuses the
-request when it is wrong, forged, expired, too fast or used before. Nothing to solve for the visitor, no third party,
-no cookie, nothing personal stored.
+<h1 align="center">hashtoll</h1>
 
-It makes mass submission costly. It does not stop a person filling a form by hand: pair it with a rate limit.
+<p align="center">
+  A self-hosted proof of work that refuses automated form submissions.<br>
+  No puzzle for the visitor, no third party, no cookie, nothing personal stored.
+</p>
+
+<p align="center">
+  <a href="https://github.com/drmaroc/hashtoll/actions/workflows/ci.yml"><img src="https://github.com/drmaroc/hashtoll/actions/workflows/ci.yml/badge.svg?branch=master" alt="CI"></a>
+  <a href="https://github.com/drmaroc/hashtoll/releases"><img src="https://img.shields.io/github/v/release/drmaroc/hashtoll?sort=semver" alt="Latest release"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-blue" alt="License: Apache-2.0"></a>
+</p>
+
+---
+
+Before a form is sent, the browser spends a few seconds, in the background while the visitor fills it in, finding the
+number that solves a challenge your server signed. The server checks the answer and refuses the request when it is
+wrong, forged, expired, too fast or used before. One request costs a visitor nothing they notice; thousands cost a bot
+real computing time.
+
+## Why hashtoll
+
+- **Self-hosted.** Your server issues and checks every challenge. No request leaves for a third-party service, and
+  there is nothing to sign up for.
+- **Private by design.** No cookie, no fingerprinting, no tracking. The server stores nothing but the challenges
+  already used, until they expire.
+- **Nothing to solve.** No images, no puzzle, no checkbox: the work happens in the background.
+- **Stateless issuing.** A challenge is signed, not stored: any instance that holds the key can check it.
+- **One refusal.** Every failed check gets the same `400 HASHTOLL_FAILED`, so a client learns nothing about why.
+- **A protocol, with test cases.** The Java and TypeScript packages run the same shared
+  [test cases](protocol/test-cases); any server that follows [the protocol](protocol/README.md) works with the browser
+  packages.
+
+hashtoll makes mass submission costly; it does not tell a person from a program. Use it with a rate limit.
+
+## How it works
+
+```mermaid
+sequenceDiagram
+    participant B as Browser
+    participant S as Your server
+    B->>S: GET /hashtoll/challenge
+    S-->>B: signed challenge (nothing stored)
+    Note over B: tries counters until the derived key<br/>matches the challenge (PBKDF2/SHA-256)
+    B->>S: POST /sign-up with the answer
+    Note over S: signature, expiry, minimum time,<br/>work, not used before
+    S-->>B: handled, or 400 HASHTOLL_FAILED
+```
+
+The challenge format is that of the [ALTCHA](https://altcha.org) widget, which the browser packages use to solve it.
+
+## Quick start
+
+**Server (Spring Boot).** Set a signing key of at least 32 bytes, from the environment or a secret store, and mark the
+endpoints that need an answer:
+
+```properties
+hashtoll.key=${HASHTOLL_KEY}
+```
+
+```java
+@PostMapping("/sign-up")
+@HashtollRequired
+ResponseEntity<Void> signUp(@RequestBody SignUp form) { … }
+```
+
+The starter serves challenges at `GET /hashtoll/challenge` and takes the answer from the `Hashtoll` header, or from
+the `hashtoll` field of a form or JSON body.
+
+**Browser (React).** Put the component inside the form, and send the form once it is ready:
+
+```tsx
+const [state, setState] = useState<HashtollState>("working");
+
+<form method="post" action="/sign-up">
+  <input name="email" type="email" required />
+  <Hashtoll challengeUrl="/hashtoll/challenge" onStateChange={setState} />
+  <button disabled={state !== "ready"}>Sign up</button>
+</form>
+```
+
+**Browser (no framework):**
+
+```html
+<form method="post" action="/sign-up">
+  <input name="email" type="email" required>
+  <altcha-widget></altcha-widget>
+  <button>Sign up</button>
+</form>
+<script type="module">
+  import { setUpWidgets } from "@drmaroc/hashtoll";
+  await setUpWidgets(document.querySelectorAll("altcha-widget"), { challengeUrl: "/hashtoll/challenge" });
+</script>
+```
 
 ## Packages
 
@@ -13,13 +103,10 @@ All released together, at one version.
 
 | Package | For |
 | --- | --- |
-| `com.drmaroc.hashtoll:hashtoll-core` | Issuing and checking challenges in any Java application; no dependency |
-| `com.drmaroc.hashtoll:hashtoll-spring-boot-starter` | Spring Boot: settings, the challenge endpoint, a guard for protected endpoints, stores for used answers |
-| `@drmaroc/hashtoll` | The browser: fetching a challenge and producing the answer a form sends; no framework |
-| `@drmaroc/hashtoll-react` | A React component for forms, usable in Next.js client components |
-
-The browser packages wrap the open-source [ALTCHA](https://altcha.org) widget, whose challenge format the protocol
-follows: see [`protocol/`](protocol/README.md).
+| [`com.drmaroc.hashtoll:hashtoll-core`](java/core/src/main/java/com/drmaroc/hashtoll/package-info.java) | Issuing and checking challenges in any Java application (Java 21+); no dependency beyond the JDK |
+| [`com.drmaroc.hashtoll:hashtoll-spring-boot-starter`](java/spring-boot-starter/src/main/java/com/drmaroc/hashtoll/spring/package-info.java) | Spring Boot 4: settings, the challenge endpoint, `@HashtollRequired`, memory and JDBC stores for used answers, Micrometer metrics |
+| [`@drmaroc/hashtoll`](typescript/core/README.md) | The browser, without a framework: fetching a challenge, solving it, attaching the answer to a form or a request |
+| [`@drmaroc/hashtoll-react`](typescript/react/README.md) | A React 19 component for forms, usable in Next.js client components |
 
 ## Installing
 
@@ -57,18 +144,24 @@ pom:
 npm install @drmaroc/hashtoll-react@0.1.0   # React; or @drmaroc/hashtoll, without a framework
 ```
 
-Each package's README says how to use it: [Spring Boot starter](java/spring-boot-starter/src/main/java/com/drmaroc/hashtoll/spring/package-info.java),
-[`@drmaroc/hashtoll`](typescript/core/README.md), [`@drmaroc/hashtoll-react`](typescript/react/README.md).
+## In production
 
-## Releasing
+- **Rate-limit** the challenge endpoint and every protected endpoint, by client address.
+- **Use the JDBC store** (`hashtoll.store=jdbc`) when several instances check answers, and in production: the memory
+  store refuses every answer once full.
+- **Send the answer in the header** for endpoints whose JSON bodies exceed `hashtoll.max-body-size` (64 KB by default).
 
-Actions → **Release · prepare** → Run workflow, from `master`. It opens a release pull request with the version the
-Conventional Commits call for (below 1.0, a breaking change bumps the minor and anything else the patch) and the
-release notes; edit the notes in its description if needed. Merging it tags the version, publishes the notes as a
-GitHub release and publishes the four packages, then opens a pull request that moves `master` to the next development
-version (the next patch, as a snapshot): merge it. A failed publication is resumed with "Re-run failed jobs".
+[SECURITY.md](SECURITY.md) says what hashtoll does and does not protect against, and how to report a vulnerability.
 
-## Building
+## Repository
+
+| Path | What |
+| --- | --- |
+| [`protocol/`](protocol/README.md) | The protocol, the contract between server and browser, and its shared test cases |
+| `java/core`, `java/spring-boot-starter` | The Java packages; `java/e2e-server` is the server of the browser tests, never published |
+| `typescript/core`, `typescript/react` | The browser packages; `typescript/e2e` holds the browser tests (Playwright) |
+
+### Building
 
 ```bash
 ./mvnw verify                                  # Java packages
@@ -76,8 +169,17 @@ version (the next patch, as a snapshot): merge it. A failed publication is resum
 ./mvnw -pl java/e2e-server -am package -DskipTests && (cd typescript && npm run e2e)   # browser tests
 ```
 
-Java 21 or later, Node 22 or later.
+Java 21 or later, Node 22 or later. [CONTRIBUTING.md](CONTRIBUTING.md) covers branches, commits and changing the
+protocol.
+
+### Releasing
+
+Actions → **Release · prepare** → Run workflow, from `master`. It opens a release pull request with the version the
+Conventional Commits call for (below 1.0, a breaking change bumps the minor and anything else the patch) and the
+release notes; edit the notes in its description if needed. Merging it tags the version, publishes the notes as a
+GitHub release and publishes the four packages, then opens a pull request that moves `master` to the next development
+version (the next patch, as a snapshot): merge it. A failed publication is resumed with "Re-run failed jobs".
 
 ## License
 
-[Apache License 2.0](LICENSE).
+[Apache License 2.0](LICENSE). The challenge format is ALTCHA's, used under the MIT License: see [NOTICE](NOTICE).
