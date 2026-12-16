@@ -234,8 +234,11 @@
                                 <artifact>hashtoll-e2e-server</artifact>
                             </excludeArtifacts>
                             <autoPublish>true</autoPublish>
-                            <!-- The job fails unless Central accepted and published every package. -->
-                            <waitUntil>published</waitUntil>
+                            <!--
+                                Waits until the Portal validated the bundle (a refused bundle fails the job), not until
+                                Central published it, which takes about 15 minutes more and goes on without the job.
+                            -->
+                            <waitUntil>validated</waitUntil>
                         </configuration>
                     </plugin>
                 </plugins>
