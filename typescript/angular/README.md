@@ -1,12 +1,51 @@
-# @drmaroc/hashtoll-angular
+<!-- package-only -->
+<p align="center">
+  <img src="https://raw.githubusercontent.com/drmaroc/hashtoll/master/assets/logo.svg" alt="" width="96" height="96">
+</p>
+
+<h1 align="center">@drmaroc/hashtoll-angular</h1>
+
+<p align="center">
+  Proof of work for Angular forms.<br>
+  No puzzle for the visitor, no third party, no cookie, nothing personal stored.
+</p>
+
+<p align="center">
+  <a href="https://drmaroc.github.io/hashtoll/docs/angular"><b>Documentation</b></a> ·
+  <a href="https://drmaroc.github.io/hashtoll/docs/getting-started">Getting started</a> ·
+  <a href="https://drmaroc.github.io/hashtoll/docs/protocol">Protocol</a> ·
+  <a href="https://drmaroc.github.io/hashtoll/docs/security">Security</a> ·
+  <a href="https://github.com/drmaroc/hashtoll">Repository</a>
+</p>
+
+<p align="center">
+  <a href="https://www.npmjs.com/package/@drmaroc/hashtoll-angular"><img src="https://img.shields.io/npm/v/%40drmaroc%2Fhashtoll-angular" alt="npm"></a>
+  <a href="https://github.com/drmaroc/hashtoll/actions/workflows/ci.yml"><img src="https://github.com/drmaroc/hashtoll/actions/workflows/ci.yml/badge.svg?branch=master" alt="CI"></a>
+  <a href="https://github.com/drmaroc/hashtoll/blob/master/LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-blue" alt="License: Apache-2.0"></a>
+</p>
+<!-- /package-only -->
 
 hashtoll for Angular forms: one standalone component inside the form, which is also a form control. It fetches a
 challenge from your server as soon as the form is shown, solves it without any action from the visitor, and gives the
 answer to the form. The server side is the Spring Boot starter, or any server that follows
-[the protocol](../../protocol/README.md).
+[the protocol](https://drmaroc.github.io/hashtoll/docs/protocol).
 
 Angular 22. It works with server-side rendering and prerendering: the server renders the status line, and the widget
 is created in the browser only, after hydration.
+
+## Installing
+
+```bash
+npm install @drmaroc/hashtoll-angular
+```
+
+Angular 22 (`@angular/core` and `@angular/forms`); Node 22 or later to build. Add
+[`@drmaroc/hashtoll`](https://www.npmjs.com/package/@drmaroc/hashtoll) (`npm install @drmaroc/hashtoll`) only to
+import its helpers, such as `withAnswer` below.
+
+On the server, the Spring Boot starter (`com.drmaroc.hashtoll:hashtoll-spring-boot-starter`, the same version) serves
+challenges at `GET /hashtoll/challenge` and checks the answer on every endpoint marked `@HashtollRequired`: see
+[Spring Boot](https://drmaroc.github.io/hashtoll/docs/spring-boot).
 
 ## A form
 
@@ -135,4 +174,4 @@ With `HttpClient`, set the `Hashtoll` header (the server's `hashtoll.header`) to
 
 ## License
 
-Apache License 2.0. The widget is ALTCHA's, under the MIT License: see [`NOTICE`](../../NOTICE).
+Apache License 2.0. The widget is ALTCHA's, under the MIT License: see [`NOTICE`](https://github.com/drmaroc/hashtoll/blob/master/NOTICE).

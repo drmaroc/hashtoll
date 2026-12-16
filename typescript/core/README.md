@@ -1,14 +1,70 @@
-# @drmaroc/hashtoll
+<!-- package-only -->
+<p align="center">
+  <img src="https://raw.githubusercontent.com/drmaroc/hashtoll/master/assets/logo.svg" alt="" width="96" height="96">
+</p>
+
+<h1 align="center">@drmaroc/hashtoll</h1>
+
+<p align="center">
+  Proof of work for browser forms, without a framework.<br>
+  No puzzle for the visitor, no third party, no cookie, nothing personal stored.
+</p>
+
+<p align="center">
+  <a href="https://drmaroc.github.io/hashtoll/docs/browser"><b>Documentation</b></a> ·
+  <a href="https://drmaroc.github.io/hashtoll/docs/getting-started">Getting started</a> ·
+  <a href="https://drmaroc.github.io/hashtoll/docs/protocol">Protocol</a> ·
+  <a href="https://drmaroc.github.io/hashtoll/docs/security">Security</a> ·
+  <a href="https://github.com/drmaroc/hashtoll">Repository</a>
+</p>
+
+<p align="center">
+  <a href="https://www.npmjs.com/package/@drmaroc/hashtoll"><img src="https://img.shields.io/npm/v/%40drmaroc%2Fhashtoll" alt="npm"></a>
+  <a href="https://github.com/drmaroc/hashtoll/actions/workflows/ci.yml"><img src="https://github.com/drmaroc/hashtoll/actions/workflows/ci.yml/badge.svg?branch=master" alt="CI"></a>
+  <a href="https://github.com/drmaroc/hashtoll/blob/master/LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-blue" alt="License: Apache-2.0"></a>
+</p>
+<!-- /package-only -->
 
 hashtoll in the browser, without a framework: fetch a challenge from the server, have it solved, and send the answer
 with a form. The server side is the Spring Boot starter, or any server that follows
-[the protocol](../../protocol/README.md).
+[the protocol](https://drmaroc.github.io/hashtoll/docs/protocol).
 
 The solving is done by the [ALTCHA](https://altcha.org) widget, pinned at version 3.9.0, the version the protocol
 follows. This package configures it for a self-hosted server: it fetches challenges from your server and sends nothing
 anywhere else.
 
-Node 22 or later to build; any browser with Web Crypto and custom elements to run.
+For React or Angular, take [`@drmaroc/hashtoll-react`](https://www.npmjs.com/package/@drmaroc/hashtoll-react) or
+[`@drmaroc/hashtoll-angular`](https://www.npmjs.com/package/@drmaroc/hashtoll-angular) instead: they build on this
+package and add a component with states, texts and a retry button.
+
+## Installing
+
+```bash
+npm install @drmaroc/hashtoll
+```
+
+Node 22 or later to build; any browser with Web Crypto and custom elements to run. ESM only, with type definitions.
+
+## How it works
+
+1. The page fetches a challenge your server signed: `GET /hashtoll/challenge` with the Spring Boot starter.
+2. While the visitor fills in the form, the browser tries counters until one solves the challenge (PBKDF2/SHA-256),
+   which takes a few seconds.
+3. The form is sent with the answer. The server checks the signature, the expiry, the time taken, the work, and that
+   the answer was not used before, and refuses the request otherwise.
+
+On the server, with Spring Boot:
+
+```xml
+<dependency>
+  <groupId>com.drmaroc.hashtoll</groupId>
+  <artifactId>hashtoll-spring-boot-starter</artifactId>
+  <version><!-- the same version as this package --></version>
+</dependency>
+```
+
+Set `hashtoll.key` (32 bytes or more, from the environment or a secret store) and mark each protected endpoint
+`@HashtollRequired`: see [Spring Boot](https://drmaroc.github.io/hashtoll/docs/spring-boot).
 
 ## A form
 
@@ -87,4 +143,4 @@ the visitor send again.
 
 ## License
 
-Apache License 2.0. The widget is ALTCHA's, under the MIT License: see [`NOTICE`](../../NOTICE).
+Apache License 2.0. The widget is ALTCHA's, under the MIT License: see [`NOTICE`](https://github.com/drmaroc/hashtoll/blob/master/NOTICE).

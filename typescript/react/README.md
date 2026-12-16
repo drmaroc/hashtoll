@@ -1,11 +1,49 @@
-# @drmaroc/hashtoll-react
+<!-- package-only -->
+<p align="center">
+  <img src="https://raw.githubusercontent.com/drmaroc/hashtoll/master/assets/logo.svg" alt="" width="96" height="96">
+</p>
+
+<h1 align="center">@drmaroc/hashtoll-react</h1>
+
+<p align="center">
+  Proof of work for React and Next.js forms.<br>
+  No puzzle for the visitor, no third party, no cookie, nothing personal stored.
+</p>
+
+<p align="center">
+  <a href="https://drmaroc.github.io/hashtoll/docs/react"><b>Documentation</b></a> ·
+  <a href="https://drmaroc.github.io/hashtoll/docs/getting-started">Getting started</a> ·
+  <a href="https://drmaroc.github.io/hashtoll/docs/protocol">Protocol</a> ·
+  <a href="https://drmaroc.github.io/hashtoll/docs/security">Security</a> ·
+  <a href="https://github.com/drmaroc/hashtoll">Repository</a>
+</p>
+
+<p align="center">
+  <a href="https://www.npmjs.com/package/@drmaroc/hashtoll-react"><img src="https://img.shields.io/npm/v/%40drmaroc%2Fhashtoll-react" alt="npm"></a>
+  <a href="https://github.com/drmaroc/hashtoll/actions/workflows/ci.yml"><img src="https://github.com/drmaroc/hashtoll/actions/workflows/ci.yml/badge.svg?branch=master" alt="CI"></a>
+  <a href="https://github.com/drmaroc/hashtoll/blob/master/LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-blue" alt="License: Apache-2.0"></a>
+</p>
+<!-- /package-only -->
 
 hashtoll for React and Next.js forms: one component inside the form. It fetches a challenge from your server as soon
 as the form is shown, solves it without any action from the visitor, and puts the answer in a hidden field. The server
-side is the Spring Boot starter, or any server that follows [the protocol](../../protocol/README.md).
+side is the Spring Boot starter, or any server that follows [the protocol](https://drmaroc.github.io/hashtoll/docs/protocol).
 
 React 19. It works in Next.js client components: the package is marked `"use client"`, and the widget is rendered in
 the browser only, after the component is mounted.
+
+## Installing
+
+```bash
+npm install @drmaroc/hashtoll-react
+```
+
+React 19; Node 22 or later to build. Add [`@drmaroc/hashtoll`](https://www.npmjs.com/package/@drmaroc/hashtoll)
+(`npm install @drmaroc/hashtoll`) only to import its helpers, such as `withAnswer` below.
+
+On the server, the Spring Boot starter (`com.drmaroc.hashtoll:hashtoll-spring-boot-starter`, the same version) serves
+challenges at `GET /hashtoll/challenge` and checks the answer on every endpoint marked `@HashtollRequired`: see
+[Spring Boot](https://drmaroc.github.io/hashtoll/docs/spring-boot).
 
 ## A form
 
@@ -104,4 +142,4 @@ With Next.js, a server that proxies the form to your backend sends the field or 
 
 ## License
 
-Apache License 2.0. The widget is ALTCHA's, under the MIT License: see [`NOTICE`](../../NOTICE).
+Apache License 2.0. The widget is ALTCHA's, under the MIT License: see [`NOTICE`](https://github.com/drmaroc/hashtoll/blob/master/NOTICE).
