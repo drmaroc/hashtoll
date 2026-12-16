@@ -30,6 +30,7 @@ Under construction: the protocol, then the Java packages, then the browser packa
 ```bash
 ./mvnw verify                                  # Java packages
 (cd typescript && npm ci && npm run build && npm test)   # browser packages
+./mvnw -pl java/e2e-server -am package -DskipTests && (cd typescript && npm run e2e)   # browser tests
 ```
 
 Java 21 or later, Node 22 or later.

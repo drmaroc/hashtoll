@@ -29,6 +29,8 @@ updates:
     groups:
       npm-minor-patch:
         patterns: ["*"]
+        # The widget comes alone, so its pull request shows what the browser tests say about it.
+        exclude-patterns: ["altcha"]
         update-types: [minor, patch]
 
   - package-ecosystem: github-actions
