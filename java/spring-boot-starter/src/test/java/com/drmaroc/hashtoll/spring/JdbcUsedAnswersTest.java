@@ -26,6 +26,7 @@ import org.springframework.jdbc.datasource.init.ResourceDatabasePopulator;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.postgresql.PostgreSQLContainer;
+import org.testcontainers.utility.DockerImageName;
 
 /**
  * The JDBC store against PostgreSQL, with its table made both ways the starter ships: the SQL file, and the Liquibase
@@ -34,8 +35,11 @@ import org.testcontainers.postgresql.PostgreSQLContainer;
 @Testcontainers
 class JdbcUsedAnswersTest {
 
+    /** Docker's official image, from its mirror on Amazon ECR Public: anonymous pulls from Docker Hub fail in CI. */
     @Container
-    static final PostgreSQLContainer POSTGRES = new PostgreSQLContainer("postgres:17-alpine");
+    static final PostgreSQLContainer POSTGRES = new PostgreSQLContainer(
+            DockerImageName.parse("public.ecr.aws/docker/library/postgres:18-alpine")
+                    .asCompatibleSubstituteFor("postgres"));
 
     static JdbcTemplate jdbc;
 
