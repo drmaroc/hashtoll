@@ -2,12 +2,12 @@
 title: "Protocol"
 description: "The contract between a server and the browser: the challenge, the work and the checks."
 sidebar_position: 8
-custom_edit_url: https://github.com/drmaroc/hashtoll/blob/v0.2.0/protocol/README.md
+custom_edit_url: https://github.com/drmaroc/hashtoll/blob/v0.2.1/protocol/README.md
 ---
 
 <!-- Generated from protocol/README.md by scripts/sync-docs.mjs: edit that file, not this one. -->
 The contract between the server packages and the browser packages. A reader can implement either side from this page
-alone; the [test cases](https://github.com/drmaroc/hashtoll/tree/v0.2.0/protocol/test-cases) settle anything it leaves unclear.
+alone; the [test cases](https://github.com/drmaroc/hashtoll/tree/v0.2.1/protocol/test-cases) settle anything it leaves unclear.
 
 The format is the one the [ALTCHA](https://altcha.org) widget **3.9.0** uses natively (its "v2" challenge format),
 restricted to one algorithm, `PBKDF2/SHA-256`, so that a server needs nothing beyond its platform's standard
@@ -136,7 +136,7 @@ issued afterwards, except the minimum time, which applies at checking.
 
 ## Test cases
 
-[`test-cases/`](https://github.com/drmaroc/hashtoll/tree/v0.2.0/protocol/test-cases) holds the cases every implementation runs, made by [`generate.mjs`](https://github.com/drmaroc/hashtoll/blob/v0.2.0/protocol/generate.mjs) from
+[`test-cases/`](https://github.com/drmaroc/hashtoll/tree/v0.2.1/protocol/test-cases) holds the cases every implementation runs, made by [`generate.mjs`](https://github.com/drmaroc/hashtoll/blob/v0.2.1/protocol/generate.mjs) from
 a published test key and a fixed clock. After any change to this page, run:
 
 ```bash
@@ -147,4 +147,4 @@ CI regenerates them and fails if the committed cases differ.
 
 ## Credit
 
-The challenge format is ALTCHA's, used under the MIT License: see [`NOTICE`](https://github.com/drmaroc/hashtoll/blob/v0.2.0/NOTICE).
+The challenge format is ALTCHA's, used under the MIT License: see [`NOTICE`](https://github.com/drmaroc/hashtoll/blob/v0.2.1/NOTICE).

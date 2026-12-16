@@ -127,7 +127,7 @@ and GitHub Packages, not on Maven Central.
 <dependency>
   <groupId>com.drmaroc.hashtoll</groupId>
   <artifactId>hashtoll-spring-boot-starter</artifactId> <!-- or hashtoll-core, without Spring -->
-  <version>0.2.0</version>
+  <version>0.2.1</version>
 </dependency>
 ```
 
