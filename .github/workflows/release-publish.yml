@@ -519,14 +519,16 @@ jobs:
           fi
           sed -i -E "s#<revision>[^<]+</revision>#<revision>$next</revision>#" pom.xml
           grep -q "<revision>$next</revision>" pom.xml || { echo "::error::Could not set <revision> in pom.xml."; exit 1; }
+          # The install snippets show the release just published.
+          node website/scripts/install-version.mjs "$VERSION" README.md website/docs/getting-started.md
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git switch --quiet -c "$branch"
-          git add pom.xml website/versions.json website/versioned_docs website/versioned_sidebars
+          git add pom.xml README.md website/docs/getting-started.md website/versions.json website/versioned_docs website/versioned_sidebars
           # chore(release): is left out of the release notes.
           git commit --quiet -m "chore(release): begin $next"
           git push --quiet origin "$branch"
           url=$(gh pr create --base master --head "$branch" --title "chore(release): begin $next" \
-            --body "Moves master to the next development version after \`v$VERSION\`, so later builds do not carry the released version. Changes \`<revision>\` in \`pom.xml\` (the next release sets its own version), and adds the docs version of \`v$VERSION\` to the site: one per minor, a patch replaces its minor's.")
+            --body "Moves master to the next development version after \`v$VERSION\`, so later builds do not carry the released version. Changes \`<revision>\` in \`pom.xml\` (the next release sets its own version), sets the install snippets to \`$VERSION\`, and adds the docs version of \`v$VERSION\` to the site: one per minor, a patch replaces its minor's.")
           gh pr edit "$url" --add-label release >/dev/null 2>&1 || true
           echo "### Next development version: [$next]($url)" >> "$GITHUB_STEP_SUMMARY"

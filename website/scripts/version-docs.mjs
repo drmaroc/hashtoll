@@ -37,6 +37,8 @@ const run = (args, env = {}) =>
   execFileSync(process.execPath, args, { cwd: site, stdio: 'inherit', env: { ...process.env, ...env } });
 run([join(site, 'scripts', 'sync-docs.mjs')], { DOCS_REF: `v${release}` });
 run([join(site, 'node_modules', '@docusaurus', 'core', 'bin', 'docusaurus.mjs'), 'docs:version', minor]);
+// The cut copy shows the release it documents in its install snippets.
+run([join(site, 'scripts', 'install-version.mjs'), release, join(site, 'versioned_docs', `version-${minor}`, 'getting-started.md')]);
 // Leave the working copy's synced documents pointing at master again.
 run([join(site, 'scripts', 'sync-docs.mjs')]);
 
