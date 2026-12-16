@@ -109,7 +109,9 @@ The server decides with this information only: the answer, its key, `now`, the m
 7. **Reuse.** `signature` is not marked used. Checking and marking are one atomic step: of two answers to the same
    challenge, at most one is accepted.
 
-When all pass, the server keeps `signature` marked used until `expiresAt`, then may forget it, and accepts.
+When all pass, the server marks `signature` used and accepts. It must keep the mark as long as the answer could
+still pass check 4: `now` counts whole seconds, so that is until one second after `expiresAt`, and, with several
+servers, as long again as their clocks may differ. Keeping it one minute past `expiresAt` covers both.
 
 There is **one refusal** for every failed check. A server tells neither the client nor its logs which check failed:
 a client learns nothing it could use to adjust, and a log holds counts and outcomes only, never the answer.

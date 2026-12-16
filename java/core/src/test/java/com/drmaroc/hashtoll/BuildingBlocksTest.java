@@ -72,21 +72,23 @@ class BuildingBlocksTest {
     }
 
     @Test
-    void inMemoryStoreForgetsOnlyExpiredChallenges() {
+    void inMemoryStoreForgetsChallengesOnlyAGraceAfterTheyExpire() {
         InMemoryUsedAnswers used = new InMemoryUsedAnswers(clockAt(100));
         assertThat(used.markUsed("a", Instant.ofEpochSecond(100))).isTrue();
         assertThat(used.markUsed("b", Instant.ofEpochSecond(200))).isTrue();
         assertThat(used.markUsed("a", Instant.ofEpochSecond(100))).isFalse();
 
-        used.purgeExpired(Instant.ofEpochSecond(100));
+        // An answer to "a" is still accepted at 100.9 s: its mark must survive a purge then, and for the grace.
+        used.purgeExpired(Instant.ofEpochSecond(100, 900_000_000));
+        used.purgeExpired(Instant.ofEpochSecond(100).plus(UsedAnswers.PURGE_GRACE));
         assertThat(used.size()).isEqualTo(2);
-        used.purgeExpired(Instant.ofEpochSecond(101));
+        used.purgeExpired(Instant.ofEpochSecond(101).plus(UsedAnswers.PURGE_GRACE));
         assertThat(used.size()).isEqualTo(1);
     }
 
     @Test
     void fullInMemoryStorePurgesExpiredBeforeRefusing() {
-        InMemoryUsedAnswers used = new InMemoryUsedAnswers(1, clockAt(150));
+        InMemoryUsedAnswers used = new InMemoryUsedAnswers(1, clockAt(100 + 61));
         assertThat(used.markUsed("a", Instant.ofEpochSecond(100))).isTrue();
         assertThat(used.markUsed("b", Instant.ofEpochSecond(200))).isTrue();
         assertThat(used.markUsed("c", Instant.ofEpochSecond(200))).isFalse();

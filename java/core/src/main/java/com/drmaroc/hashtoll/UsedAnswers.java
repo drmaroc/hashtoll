@@ -4,6 +4,7 @@
  */
 package com.drmaroc.hashtoll;
 
+import java.time.Duration;
 import java.time.Instant;
 
 /**
@@ -17,8 +18,8 @@ import java.time.Instant;
  * <ul>
  *   <li>Thread-safe, and {@link #markUsed} atomic: of two calls with the same signature, at most one returns
  *       {@code true}, even from different threads or, for a shared store, different instances.</li>
- *   <li>A mark is kept at least until its expiry has passed. Forgetting it earlier would let the answer be accepted
- *       again.</li>
+ *   <li>A mark is kept at least {@link #PURGE_GRACE} past its expiry. An answer is accepted until the second after
+ *       its expiry, and instances' clocks differ: forgetting a mark sooner could let the answer be accepted again.</li>
  *   <li>When the store cannot record a mark, {@link #markUsed} returns {@code false} (the answer is refused) or
  *       throws (the exception propagates from {@link Answers#check(String)}, and the request fails). Never return
  *       {@code true} without recording the mark.</li>
@@ -28,6 +29,12 @@ import java.time.Instant;
  * store they all share, such as a database table with the signature as primary key.
  */
 public interface UsedAnswers {
+
+    /**
+     * How long past its expiry a mark is kept at least: one minute, which covers the second an answer stays
+     * acceptable after its expiry and the clock differences between instances.
+     */
+    Duration PURGE_GRACE = Duration.ofMinutes(1);
 
     /**
      * Marks a challenge used until {@code expiresAt}, atomically.
@@ -40,10 +47,11 @@ public interface UsedAnswers {
     boolean markUsed(String signature, Instant expiresAt);
 
     /**
-     * Forgets the marks whose expiry is before {@code now}. Call it now and then, for example from a scheduled task,
-     * to keep the store small; it never changes which answers are accepted.
+     * Forgets the marks that expired more than {@link #PURGE_GRACE} before {@code now}. Call it now and then, for
+     * example from a scheduled task, to keep the store small; thanks to the grace, it never changes which answers are
+     * accepted.
      *
-     * @param now the current time; marks expiring at or after it are kept
+     * @param now the current time; marks expiring at or after {@code now - PURGE_GRACE} are kept
      */
     void purgeExpired(Instant now);
 }
