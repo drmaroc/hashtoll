@@ -3,9 +3,11 @@
 /**
  * Copies the documents that live next to the code into the site, so each is written once: the protocol, the browser
  * packages' READMEs and the security policy. Each gets front matter, loses its title (the page has one) and its
- * license section (the site has one), and has its links rewritten: to the matching page when the site has one, else
- * to the file on GitHub, at master or at DOCS_REF (a release tag, when a docs version is cut). The copies are
- * git-ignored; this runs before `start` and `build`.
+ * license section (the site has one) and what is marked for the package page only (badges, links to the site), and has
+ * its links rewritten: to the matching page when the site has one, else to the file on GitHub, at master or at DOCS_REF
+ * (a release tag, when a docs version is cut). Links to the site's pages and to files on GitHub at master, which the
+ * READMEs use so that they work on the npm registry too, are rewritten the same way. The copies are git-ignored; this
+ * runs before `start` and `build`.
  *
  *   node scripts/sync-docs.mjs
  *   DOCS_REF=v1.2.0 node scripts/sync-docs.mjs
@@ -49,13 +51,29 @@ const SOURCES = [
     description: 'What hashtoll protects against, what to set up around it, and how to report a vulnerability.' },
 ];
 
+/** Absolute links the READMEs use, so that they work on the npm registry too. */
+const SITE_PAGE = /^https:\/\/drmaroc\.github\.io\/hashtoll\/docs\/([\w-]+)(#.*)?$/;
+const REPOSITORY_FILE = /^https:\/\/github\.com\/drmaroc\/hashtoll\/(?:blob|tree)\/master\/([^#]+)(#.*)?$/;
+
+/** Marks what is for the package page only: `<!-- package-only -->` … `<!-- /package-only -->`. */
+const PACKAGE_ONLY = /<!-- package-only -->[\s\S]*?<!-- \/package-only -->\n+/g;
+
 /** The link target, as seen from the generated page. */
 function rewrite(target, source) {
+  const page = SITE_PAGE.exec(target);
+  if (page) {
+    return `./${page[1]}.md${page[2] ?? ''}`;
+  }
+  const inRepository = REPOSITORY_FILE.exec(target);
+  if (inRepository) {
+    return rewrite(`/${inRepository[1]}${inRepository[2] ?? ''}`, source);
+  }
   if (/^[a-z]+:/i.test(target) || target.startsWith('#')) {
     return target;
   }
   const [path, anchor = ''] = target.split('#');
-  const file = normalize(join(dirname(source), path)).replaceAll('\\', '/');
+  const file = (path.startsWith('/') ? normalize(path.slice(1)) : normalize(join(dirname(source), path)))
+    .replaceAll('\\', '/');
   const hash = anchor ? `#${anchor}` : '';
   if (PAGES[file]) {
     return `./${PAGES[file]}${hash}`;
@@ -66,6 +84,7 @@ function rewrite(target, source) {
 function page({ from, title, position, description }) {
   let text = readFileSync(join(repo, from), 'utf8');
   text = text.replace(/^# .*\n+/, '');
+  text = text.replace(PACKAGE_ONLY, '');
   text = text.replace(/\n## License\n[\s\S]*$/, '\n');
   text = text.replace(/\]\(([^)\s]+)\)/g, (_, target) => `](${rewrite(target, from)})`);
   const front = [
