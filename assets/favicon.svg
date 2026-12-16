@@ -1,0 +1,8 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="hashtoll">
+  <rect width="128" height="128" rx="28" fill="#111827"/>
+  <rect x="36" y="16" width="20" height="96" rx="10" fill="#f8fafc"/>
+  <rect x="72" y="16" width="20" height="96" rx="10" fill="#f8fafc"/>
+  <rect x="16" y="74" width="96" height="20" rx="10" fill="#f8fafc"/>
+  <rect x="16" y="34" width="104" height="20" rx="10" fill="#f59e0b"/>
+</svg>
