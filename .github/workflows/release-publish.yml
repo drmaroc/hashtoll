@@ -323,13 +323,14 @@ jobs:
           if-no-files-found: error
 
   npm-publish:
-    name: Publish the npm packages to the npm registry
+    name: Stage the npm packages on the npm registry
     needs: [release, npm]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     # No token: the npm registry trusts this workflow through OIDC (trusted publishing) and signs the provenance. No
-    # checkout and no dependency here: npm alone runs with the OIDC permission. The trusted publisher of this workflow
-    # on npmjs should allow publishing only: dist-tag.yml moves tags afterwards.
+    # checkout and no dependency here: npm alone runs with the OIDC permission. The packages are staged, not published:
+    # a maintainer approves each with 2FA (`npm stage approve`, or on npmjs.com), and only then are they public. The
+    # trusted publisher of this workflow on npmjs should allow staged publishing only: dist-tag.yml moves tags.
     permissions:
       id-token: write
     steps:
@@ -342,23 +343,34 @@ jobs:
           name: npm-packages
           path: packages
 
-      # The npm of dist-tag.yml, whatever Node 24 bundles: trusted publishing needs 11.5.1 or later.
+      # `npm stage` through OIDC needs npm 11.21.0 or later; Node 24 may bundle an older one.
       - name: Install npm
         run: npm install --global --ignore-scripts npm@11.21.3
 
-      # The core first: the component depends on it.
-      - name: Publish
+      # The core first: the component depends on it. Every release is a plain version, so it becomes latest once
+      # approved; dist-tag.yml moves the tag if needed.
+      - name: Stage
         env:
           VERSION: ${{ needs.release.outputs.version }}
         run: |
           set -euo pipefail
+          staged=()
           for name in hashtoll hashtoll-react; do
             if npm view "@drmaroc/$name@$VERSION" version >/dev/null 2>&1; then
               echo "@drmaroc/$name@$VERSION is already published."
             else
-              npm publish --ignore-scripts "./packages/drmaroc-$name-$VERSION.tgz"
+              npm stage publish --ignore-scripts --tag latest "./packages/drmaroc-$name-$VERSION.tgz"
+              staged+=("@drmaroc/$name@$VERSION")
             fi
           done
+          if [ "${#staged[@]}" -gt 0 ]; then
+            {
+              echo "### Staged on npmjs, waiting for approval"
+              for package in "${staged[@]}"; do echo "- \`$package\`"; done
+              echo
+              echo "Approve each with 2FA: \`npm stage list\`, then \`npm stage approve <stage-id>\`, or on npmjs.com."
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
 
   npm-github:
     name: Publish the npm packages to GitHub Packages

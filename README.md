@@ -176,8 +176,9 @@ GitHub release and publishes the four packages, then opens a pull request that m
 version (the next patch, as a snapshot) and adds the release's docs version to the site: merge it. A failed
 publication is resumed with "Re-run failed jobs".
 
-A release becomes `latest` on the npm registry. Actions → **Release · dist-tag** adds, moves or removes a dist-tag of
-both npm packages there, for example to put `latest` back on an earlier version.
+On the npm registry, a release is staged: a maintainer approves each package with 2FA (`npm stage list`, then
+`npm stage approve <stage-id>`, or on npmjs.com), and it then becomes `latest`. Actions → **Release · dist-tag** adds,
+moves or removes a dist-tag of both npm packages there, for example to put `latest` back on an earlier version.
 
 ## License
 

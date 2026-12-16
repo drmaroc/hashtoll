@@ -4,7 +4,7 @@ name: "📦 Release · dist-tag"
 # Adds, moves or removes a dist-tag of the npm packages on the npm registry, through trusted publishing (OIDC): to put
 # `latest` back on an earlier version, or point another tag at one. Both packages share one version, so both are tagged
 # unless one is picked. The trusted publisher of this workflow on npmjs should allow dist-tag changes only; the one of
-# release-publish.yml, publishing only. GitHub Packages is left as published.
+# release-publish.yml, staged publishing only. GitHub Packages is left as published.
 on:
   workflow_dispatch:
     inputs:
