@@ -10,6 +10,10 @@
 </p>
 
 <p align="center">
+  <a href="https://drmaroc.github.io/hashtoll/"><b>Documentation</b></a>
+</p>
+
+<p align="center">
   <a href="https://github.com/drmaroc/hashtoll/actions/workflows/ci.yml"><img src="https://github.com/drmaroc/hashtoll/actions/workflows/ci.yml/badge.svg?branch=master" alt="CI"></a>
   <a href="https://github.com/drmaroc/hashtoll/releases"><img src="https://img.shields.io/github/v/release/drmaroc/hashtoll?sort=semver" alt="Latest release"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-blue" alt="License: Apache-2.0"></a>
@@ -160,6 +164,7 @@ npm install @drmaroc/hashtoll-react@0.1.0   # React; or @drmaroc/hashtoll, witho
 | [`protocol/`](protocol/README.md) | The protocol, the contract between server and browser, and its shared test cases |
 | `java/core`, `java/spring-boot-starter` | The Java packages; `java/e2e-server` is the server of the browser tests, never published |
 | `typescript/core`, `typescript/react` | The browser packages; `typescript/e2e` holds the browser tests (Playwright) |
+| [`website/`](website/README.md) | The documentation site (Docusaurus), deployed to GitHub Pages |
 
 ### Building
 

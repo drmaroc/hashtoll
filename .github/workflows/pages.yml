@@ -1,0 +1,71 @@
+# SPDX-License-Identifier: Apache-2.0
+name: Docs site
+
+# Builds the documentation site from master, with the Javadoc of the Java packages, and deploys it to GitHub Pages.
+# Needs Settings → Pages → Source: GitHub Actions. To serve the site from another host, set SITE_URL and BASE_URL for
+# the build (see website/docusaurus.config.ts).
+on:
+  push:
+    branches:
+      - master
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build the site
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # No dependency caches: what is deployed is built from what the registries serve.
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          java-version: "21"
+          distribution: temurin
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+
+      - name: Javadoc
+        run: |
+          set -euo pipefail
+          ./mvnw -B -ntp -pl java/core,java/spring-boot-starter -am package -DskipTests
+          mkdir -p website/static/api/java
+          cp -R java/core/target/reports/apidocs website/static/api/java/core
+          cp -R java/spring-boot-starter/target/reports/apidocs website/static/api/java/spring-boot-starter
+
+      - name: Site
+        working-directory: website
+        run: |
+          npm ci
+          npm run build
+
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: website/build
+
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

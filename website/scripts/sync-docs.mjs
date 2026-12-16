@@ -1,0 +1,82 @@
+// SPDX-License-Identifier: Apache-2.0
+
+/**
+ * Copies the documents that live next to the code into the site, so each is written once: the protocol, the browser
+ * packages' READMEs and the security policy. Each gets front matter, loses its title (the page has one) and its
+ * license section (the site has one), and has its links rewritten: to the matching page when the site has one, else
+ * to the file on GitHub. The copies are git-ignored; this runs before `start` and `build`.
+ *
+ *   node scripts/sync-docs.mjs
+ */
+
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join, normalize, relative } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const site = join(dirname(fileURLToPath(import.meta.url)), '..');
+const repo = join(site, '..');
+const GITHUB = 'https://github.com/drmaroc/hashtoll/blob/master/';
+const GITHUB_TREE = 'https://github.com/drmaroc/hashtoll/tree/master/';
+
+/** Repository files the site has a page for, by path from the repository root. */
+const PAGES = {
+  'protocol/README.md': 'protocol.md',
+  'typescript/core/README.md': 'browser.md',
+  'typescript/react/README.md': 'react.md',
+  'SECURITY.md': 'security.md',
+};
+
+/** Repository directories, linked as trees on GitHub. */
+const DIRECTORIES = new Set(['protocol/test-cases']);
+
+const SOURCES = [
+  { from: 'protocol/README.md', title: 'Protocol', position: 7,
+    description: 'The contract between a server and the browser: the challenge, the work and the checks.' },
+  { from: 'typescript/core/README.md', title: 'Browser, no framework', position: 5,
+    description: 'The @drmaroc/hashtoll package: the widget in a plain form, or a request the page builds itself.' },
+  { from: 'typescript/react/README.md', title: 'React', position: 6,
+    description: 'The @drmaroc/hashtoll-react component for React and Next.js forms.' },
+  { from: 'SECURITY.md', title: 'Security', position: 8,
+    description: 'What hashtoll protects against, what to set up around it, and how to report a vulnerability.' },
+];
+
+/** The link target, as seen from the generated page. */
+function rewrite(target, source) {
+  if (/^[a-z]+:/i.test(target) || target.startsWith('#')) {
+    return target;
+  }
+  const [path, anchor = ''] = target.split('#');
+  const file = normalize(join(dirname(source), path)).replaceAll('\\', '/');
+  const hash = anchor ? `#${anchor}` : '';
+  if (PAGES[file]) {
+    return `./${PAGES[file]}${hash}`;
+  }
+  return (DIRECTORIES.has(file) ? GITHUB_TREE : GITHUB) + file + hash;
+}
+
+function page({ from, title, position, description }) {
+  let text = readFileSync(join(repo, from), 'utf8');
+  text = text.replace(/^# .*\n+/, '');
+  text = text.replace(/\n## License\n[\s\S]*$/, '\n');
+  text = text.replace(/\]\(([^)\s]+)\)/g, (_, target) => `](${rewrite(target, from)})`);
+  const front = [
+    '---',
+    `title: ${JSON.stringify(title)}`,
+    `description: ${JSON.stringify(description)}`,
+    `sidebar_position: ${position}`,
+    `custom_edit_url: ${GITHUB}${from}`,
+    '---',
+    '',
+    `<!-- Generated from ${from} by scripts/sync-docs.mjs: edit that file, not this one. -->`,
+    '',
+  ].join('\n');
+  return front + text;
+}
+
+const out = join(site, 'docs');
+mkdirSync(out, { recursive: true });
+for (const source of SOURCES) {
+  const target = join(out, PAGES[source.from]);
+  writeFileSync(target, page(source));
+  console.log(`${source.from} → ${relative(site, target)}`);
+}

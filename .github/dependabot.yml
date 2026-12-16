@@ -37,6 +37,21 @@ updates:
         exclude-patterns: ["altcha"]
         update-types: [minor, patch]
 
+  - package-ecosystem: npm
+    directory: /website
+    schedule:
+      interval: weekly
+      day: sunday
+      time: "05:00"
+    commit-message:
+      prefix: build
+      include: scope
+    labels: [dependencies, documentation]
+    groups:
+      website-minor-patch:
+        patterns: ["*"]
+        update-types: [minor, patch]
+
   - package-ecosystem: github-actions
     directory: /
     schedule:
