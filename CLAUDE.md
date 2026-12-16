@@ -18,6 +18,7 @@ internal links, issue numbers of other repositories, secrets or real data, in co
 ./mvnw verify                                   # Java packages
 ./mvnw -pl java/core test -Dtest=SomeTests      # one test class
 (cd typescript && npm ci && npm run build && npm test)   # browser packages
+./mvnw -pl java/e2e-server -am package -DskipTests && (cd typescript && npm run e2e)   # browser tests (Playwright)
 ```
 
 ## Rules

@@ -33,6 +33,8 @@
         <module>java/core</module>
         <!-- com.drmaroc.hashtoll:hashtoll-spring-boot-starter: settings, challenge endpoint, guard, stores. -->
         <module>java/spring-boot-starter</module>
+        <!-- Not published: the server of the browser tests in typescript/e2e. -->
+        <module>java/e2e-server</module>
     </modules>
 
     <properties>

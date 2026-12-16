@@ -5,12 +5,14 @@
   "license": "Apache-2.0",
   "workspaces": [
     "core",
-    "react"
+    "react",
+    "e2e"
   ],
   "scripts": {
     "build": "npm run build --workspaces",
-    "typecheck": "npm run build -w core && npm run typecheck --workspaces",
-    "test": "npm run test --workspaces --if-present"
+    "typecheck": "npm run build -w core -w react && npm run typecheck --workspaces",
+    "test": "npm run test --workspaces --if-present",
+    "e2e": "npm run e2e -w e2e"
   },
   "devDependencies": {
     "@types/node": "22.20.8",
