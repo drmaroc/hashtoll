@@ -1,0 +1,30 @@
+### Maven ###
+target/
+.flattened-pom.xml
+pom.xml.versionsBackup
+pom.xml.releaseBackup
+release.properties
+
+### Node ###
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+
+### IDEs ###
+.idea/
+*.iml
+.classpath
+.factorypath
+.project
+.settings/
+.vscode/
+
+### Claude Code ###
+.claude/settings.local.json
+CLAUDE.local.md
+
+### OS and logs ###
+.DS_Store
+Thumbs.db
+*.log
