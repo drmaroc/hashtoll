@@ -1,0 +1,20 @@
+{
+  "name": "hashtoll-typescript",
+  "private": true,
+  "description": "The browser packages of hashtoll, built and tested together.",
+  "license": "Apache-2.0",
+  "workspaces": [
+    "core",
+    "react"
+  ],
+  "scripts": {
+    "build": "npm run build --workspaces",
+    "typecheck": "npm run typecheck --workspaces"
+  },
+  "devDependencies": {
+    "typescript": "~6.0.3"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
