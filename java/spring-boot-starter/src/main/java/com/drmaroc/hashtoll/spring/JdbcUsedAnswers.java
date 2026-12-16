@@ -5,12 +5,17 @@
 package com.drmaroc.hashtoll.spring;
 
 import com.drmaroc.hashtoll.UsedAnswers;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.SQLException;
+import java.sql.Savepoint;
 import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.Objects;
 import java.util.regex.Pattern;
 import org.springframework.dao.DuplicateKeyException;
+import org.springframework.jdbc.core.ConnectionCallback;
 import org.springframework.jdbc.core.JdbcTemplate;
 
 /**
@@ -29,9 +34,12 @@ import org.springframework.jdbc.core.JdbcTemplate;
  * duplicate means the challenge was used. {@link #purgeExpired} deletes rows that expired more than
  * {@link #PURGE_GRACE} ago; the starter calls it every {@code hashtoll.purge-interval}.
  *
- * <p><b>Transactions.</b> Call it outside the application's transactions, as {@link HashtollRequired} does by
- * checking before the handler runs: on some databases, PostgreSQL among them, the duplicate-key error of a reused
- * challenge aborts the surrounding transaction.
+ * <p><b>Transactions.</b> When the application's transaction is active on the same {@code DataSource}, as in a
+ * {@code @Transactional} test, the row is inserted in it, under a savepoint: a reused challenge's duplicate key is
+ * rolled back to the savepoint and does not abort the transaction, even on databases that abort a transaction on any
+ * error, PostgreSQL among them. A mark made in a transaction that is rolled back is undone with it, and the answer
+ * can be used again: in production, check answers outside the application's transactions, as
+ * {@link HashtollRequired} does by checking before the handler runs.
  *
  * <p>Thread-safe.
  */
@@ -71,12 +79,43 @@ public final class JdbcUsedAnswers implements UsedAnswers {
     public boolean markUsed(String signature, Instant expiresAt) {
         Objects.requireNonNull(signature, "signature");
         Objects.requireNonNull(expiresAt, "expiresAt");
-        try {
-            jdbc.update(insert, signature, OffsetDateTime.ofInstant(expiresAt, ZoneOffset.UTC));
-            return true;
-        } catch (DuplicateKeyException e) {
-            return false;
+        Boolean marked = jdbc.execute((ConnectionCallback<Boolean>) connection -> insert(connection, signature,
+                OffsetDateTime.ofInstant(expiresAt, ZoneOffset.UTC)));
+        return Boolean.TRUE.equals(marked);
+    }
+
+    /**
+     * Inserts the row on the connection the template gives: the transaction's when one is active. In a transaction
+     * the insert runs under a savepoint, rolled back on failure, so a duplicate does not abort the transaction.
+     */
+    private boolean insert(Connection connection, String signature, OffsetDateTime expiresAt) throws SQLException {
+        Savepoint savepoint = connection.getAutoCommit() ? null : connection.setSavepoint();
+        try (PreparedStatement statement = connection.prepareStatement(insert)) {
+            statement.setString(1, signature);
+            statement.setObject(2, expiresAt);
+            statement.executeUpdate();
+        } catch (SQLException e) {
+            if (savepoint != null) {
+                try {
+                    connection.rollback(savepoint);
+                } catch (SQLException rollback) {
+                    e.addSuppressed(rollback);
+                    throw e;
+                }
+            }
+            if (jdbc.getExceptionTranslator().translate("markUsed", insert, e) instanceof DuplicateKeyException) {
+                return false;
+            }
+            throw e;
         }
+        if (savepoint != null) {
+            try {
+                connection.releaseSavepoint(savepoint);
+            } catch (SQLException e) {
+                // Some drivers cannot release a savepoint; it then ends with the transaction, as Spring's own do.
+            }
+        }
+        return true;
     }
 
     @Override
