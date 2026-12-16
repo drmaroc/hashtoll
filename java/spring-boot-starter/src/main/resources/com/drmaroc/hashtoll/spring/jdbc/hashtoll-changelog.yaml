@@ -1,0 +1,36 @@
+# SPDX-License-Identifier: Apache-2.0
+#
+# The table of used hashtoll challenges (hashtoll.store=jdbc), for applications migrating with Liquibase. Include it
+# from the application's changelog:
+#
+#   - include:
+#       file: com/drmaroc/hashtoll/spring/jdbc/hashtoll-changelog.yaml
+#
+# It holds no personal data: a challenge's signature and when it expires. Rows are deleted after they expire.
+databaseChangeLog:
+  - changeSet:
+      id: 1
+      author: hashtoll
+      changes:
+        - createTable:
+            tableName: hashtoll_used_answer
+            remarks: Used hashtoll challenges, kept until they expire
+            columns:
+              - column:
+                  name: signature
+                  type: CHAR(64)
+                  constraints:
+                    nullable: false
+                    primaryKey: true
+                    primaryKeyName: hashtoll_used_answer_pk
+              - column:
+                  name: expires_at
+                  type: TIMESTAMP WITH TIME ZONE
+                  constraints:
+                    nullable: false
+        - createIndex:
+            tableName: hashtoll_used_answer
+            indexName: hashtoll_used_answer_expires_at
+            columns:
+              - column:
+                  name: expires_at
