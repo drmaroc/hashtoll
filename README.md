@@ -183,7 +183,8 @@ Actions → **Release · prepare** → Run workflow, from `master`. It opens a r
 Conventional Commits call for (below 1.0, a breaking change bumps the minor and anything else the patch) and the
 release notes; edit the notes in its description if needed. Merging it tags the version, publishes the notes as a
 GitHub release and publishes the four packages, then opens a pull request that moves `master` to the next development
-version (the next patch, as a snapshot): merge it. A failed publication is resumed with "Re-run failed jobs".
+version (the next patch, as a snapshot) and adds the release's docs version to the site: merge it. A failed
+publication is resumed with "Re-run failed jobs".
 
 ## License
 
