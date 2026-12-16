@@ -34,29 +34,34 @@ jobs:
     steps:
       - name: Run from master only
         if: github.ref != 'refs/heads/master'
+        env:
+          REF_NAME: ${{ github.ref_name }}
         run: |
-          echo "::error::Run Release · prepare from master, not ${{ github.ref_name }}."
+          echo "::error::Run Release · prepare from master, not $REF_NAME."
           exit 1
 
       - name: Release app token
         id: app
         if: vars.RELEASE_APP_ID != ''
-        uses: actions/create-github-app-token@v3
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
           client-id: ${{ vars.RELEASE_APP_ID }}
           private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+          # Only what this workflow does: push the release branch, open and label its pull request.
+          permission-contents: write
+          permission-pull-requests: write
 
       - name: Warn when the pull request will start no CI
         if: vars.RELEASE_APP_ID == ''
         run: echo "::warning::No release app configured — the pull request is opened with GITHUB_TOKEN, so no workflow runs on it. Push an empty commit to it, or set RELEASE_APP_ID and RELEASE_APP_PRIVATE_KEY."
 
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           # The notes are built from the history.
           fetch-depth: 0
           token: ${{ steps.app.outputs.token || github.token }}
 
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "24"
 
