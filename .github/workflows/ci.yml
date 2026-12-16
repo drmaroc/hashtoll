@@ -33,6 +33,9 @@ jobs:
           distribution: temurin
           cache: maven
       - run: ./mvnw -B -ntp verify
+        env:
+          # Testcontainers' cleanup container comes from Docker Hub only, and the runner is thrown away anyway.
+          TESTCONTAINERS_RYUK_DISABLED: "true"
 
   typescript:
     name: Browser packages
