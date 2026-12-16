@@ -109,6 +109,7 @@ All released together, at one version.
 | --- | --- |
 | [`com.drmaroc.hashtoll:hashtoll-core`](java/core/src/main/java/com/drmaroc/hashtoll/package-info.java) | Issuing and checking challenges in any Java application (Java 21+); no dependency beyond the JDK |
 | [`com.drmaroc.hashtoll:hashtoll-spring-boot-starter`](java/spring-boot-starter/src/main/java/com/drmaroc/hashtoll/spring/package-info.java) | Spring Boot 4: settings, the challenge endpoint, `@HashtollRequired`, memory and JDBC stores for used answers, Micrometer metrics |
+| [`com.drmaroc.hashtoll:hashtoll-test`](java/test/src/main/java/com/drmaroc/hashtoll/test/package-info.java) | A solver for applications' tests: answers the server accepts, made the way a browser does; test scope only |
 | [`@drmaroc/hashtoll`](typescript/core/README.md) | The browser, without a framework: fetching a challenge, solving it, attaching the answer to a form or a request |
 | [`@drmaroc/hashtoll-react`](typescript/react/README.md) | A React 19 component for forms, usable in Next.js client components |
 | [`@drmaroc/hashtoll-angular`](typescript/angular/README.md) | An Angular 22 component for forms, a form control, with server-side rendering |

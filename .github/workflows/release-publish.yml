@@ -175,7 +175,7 @@ jobs:
             esac
           }
           projects=()
-          for artifact in hashtoll-parent hashtoll-core hashtoll-spring-boot-starter; do
+          for artifact in hashtoll-parent hashtoll-core hashtoll-spring-boot-starter hashtoll-test; do
             if published "$artifact"; then
               echo "$artifact $VERSION is already published."
             else
@@ -247,7 +247,7 @@ jobs:
             fi
           }
           projects=()
-          for artifact in hashtoll-parent hashtoll-core hashtoll-spring-boot-starter; do
+          for artifact in hashtoll-parent hashtoll-core hashtoll-spring-boot-starter hashtoll-test; do
             if published "$artifact"; then
               echo "$artifact $VERSION is already published."
             else

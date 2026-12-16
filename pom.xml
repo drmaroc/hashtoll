@@ -46,6 +46,8 @@
         <module>java/core</module>
         <!-- com.drmaroc.hashtoll:hashtoll-spring-boot-starter: settings, challenge endpoint, guard, stores. -->
         <module>java/spring-boot-starter</module>
+        <!-- com.drmaroc.hashtoll:hashtoll-test: a solver for applications' tests, test scope only. -->
+        <module>java/test</module>
         <!-- Not published: the server of the browser tests in typescript/e2e. -->
         <module>java/e2e-server</module>
     </modules>
@@ -65,6 +67,11 @@
             <dependency>
                 <groupId>com.drmaroc.hashtoll</groupId>
                 <artifactId>hashtoll-core</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.drmaroc.hashtoll</groupId>
+                <artifactId>hashtoll-test</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>

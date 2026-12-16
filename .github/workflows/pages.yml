@@ -40,10 +40,11 @@ jobs:
       - name: Javadoc
         run: |
           set -euo pipefail
-          ./mvnw -B -ntp -pl java/core,java/spring-boot-starter -am package -DskipTests
+          ./mvnw -B -ntp -pl java/core,java/spring-boot-starter,java/test -am package -DskipTests
           mkdir -p website/static/api/java
           cp -R java/core/target/reports/apidocs website/static/api/java/core
           cp -R java/spring-boot-starter/target/reports/apidocs website/static/api/java/spring-boot-starter
+          cp -R java/test/target/reports/apidocs website/static/api/java/test
 
       - name: Site
         working-directory: website
