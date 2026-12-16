@@ -44,7 +44,7 @@ jobs:
       PR_NUMBER: ${{ github.event.pull_request.number }}
       PR_AUTHOR_TYPE: ${{ github.event.pull_request.user.type }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.event.pull_request.merge_commit_sha }}
 
@@ -102,25 +102,26 @@ jobs:
       contents: read
       packages: write
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           # Publish the tag, not the merge event that produced it.
           ref: ${{ needs.release.outputs.tag }}
+          persist-credentials: false
 
-      - uses: actions/setup-java@v6
+      # No dependency cache: a release builds from what Maven Central serves, never from what an earlier run saved.
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           java-version: "21"
           distribution: temurin
-          cache: maven
           server-id: github
           server-username: GITHUB_ACTOR
           server-password: GITHUB_TOKEN
 
       # The parent pom, the core and the starter; the end-to-end test server is never published.
-      - name: Deploy
+      - name: Find the packages not published yet
+        id: unpublished
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
           OWNER: ${{ github.repository_owner }}
           VERSION: ${{ needs.release.outputs.version }}
         run: |
@@ -144,12 +145,20 @@ jobs:
               projects+=(":$artifact")
             fi
           done
-          if [ ${#projects[@]} -eq 0 ]; then
-            exit 0
-          fi
-          # Install everything first, so a module deployed alone finds the others in the local repository.
-          ./mvnw -B -ntp install -DskipTests
-          ./mvnw -B -ntp deploy -DskipTests -pl "$(IFS=,; echo "${projects[*]}")"
+          echo "projects=$(IFS=,; echo "${projects[*]}")" >> "$GITHUB_OUTPUT"
+
+      # Without the token: install everything, so a module deployed alone finds the others in the local repository.
+      - name: Build
+        if: steps.unpublished.outputs.projects != ''
+        run: ./mvnw -B -ntp install -DskipTests
+
+      # The token only for the deploy, which needs it to upload.
+      - name: Deploy
+        if: steps.unpublished.outputs.projects != ''
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PROJECTS: ${{ steps.unpublished.outputs.projects }}
+        run: ./mvnw -B -ntp deploy -DskipTests -pl "$PROJECTS"
 
   npm:
     name: Publish the npm packages
@@ -163,31 +172,41 @@ jobs:
       run:
         working-directory: typescript
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ needs.release.outputs.tag }}
+          persist-credentials: false
 
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "24"
           registry-url: https://npm.pkg.github.com
           scope: "@drmaroc"
 
+      # Without the token, and with no install script: the packages are built here, before anything can publish.
+      - name: Build
+        env:
+          VERSION: ${{ needs.release.outputs.version }}
+        run: |
+          set -euo pipefail
+          npm ci --ignore-scripts
+          # package.json carries no version of its own: the tag is the one version, the component needs the core at it.
+          npm pkg set version="$VERSION" -w core -w react
+          npm pkg set "dependencies.@drmaroc/hashtoll=$VERSION" -w react
+          npm run build -w core -w react
+
+      # The token only here, and no package script runs with it: the build is done.
       - name: Publish
         env:
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           VERSION: ${{ needs.release.outputs.version }}
         run: |
           set -euo pipefail
-          npm ci
-          # package.json carries no version of its own: the tag is the one version, the component needs the core at it.
-          npm pkg set version="$VERSION" -w core -w react
-          npm pkg set "dependencies.@drmaroc/hashtoll=$VERSION" -w react
           for workspace in core react; do
             name=$(node -p "require('./$workspace/package.json').name")
             if npm view "$name@$VERSION" version >/dev/null 2>&1; then
               echo "$name@$VERSION is already published."
             else
-              npm publish -w "$workspace"
+              npm publish --ignore-scripts -w "$workspace"
             fi
           done
