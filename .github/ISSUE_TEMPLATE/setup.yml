@@ -1,0 +1,66 @@
+# SPDX-License-Identifier: Apache-2.0
+name: Setup problem
+description: hashtoll does not install, start or accept answers in your application.
+type: Bug
+labels: [question]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Most setup problems come from a few places: the key, the challenge endpoint, the minimum time, or the answer not reaching the server. See [Getting started](https://drmaroc.github.io/hashtoll/docs/getting-started) and [Spring Boot](https://drmaroc.github.io/hashtoll/docs/spring-boot).
+
+        **Never paste your signing key (`hashtoll.key`) or any other secret.** Every refusal looks the same on purpose; with the Spring Boot starter, the `outcome` tag of the counter `hashtoll.answers.checked` tells you which check refused.
+
+  - type: dropdown
+    id: step
+    attributes:
+      label: Where it goes wrong
+      options:
+        - Installing a package
+        - The application does not start
+        - The challenge endpoint does not answer
+        - The widget or component does not solve
+        - The server refuses every answer
+        - Something else
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: hashtoll version
+      placeholder: e.g. 0.2.0
+    validations:
+      required: true
+
+  - type: textarea
+    id: stack
+    attributes:
+      label: Your stack
+      placeholder: |
+        Server: Spring Boot 4.x on Java 21 / another server following the protocol
+        Client: plain HTML / React / Angular / Next.js / a native client
+        Proxy or CDN in front of the server:
+        Browser:
+    validations:
+      required: true
+
+  - type: textarea
+    id: configuration
+    attributes:
+      label: Configuration
+      description: Your `hashtoll.*` properties and how the component or widget is set up. Replace the key with `***`.
+      render: text
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happens
+      description: The error, the response status and body, and the `outcome` tag of `hashtoll.answers.checked` if you have it.
+    validations:
+      required: true
+
+  - type: textarea
+    id: tried
+    attributes:
+      label: What you tried

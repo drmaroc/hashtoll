@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: Apache-2.0
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security vulnerability
+    url: https://github.com/drmaroc/hashtoll/security/advisories/new
+    about: Please do not open a public issue. Report it privately, as SECURITY.md describes.
+  - name: Ask a question
+    url: https://github.com/drmaroc/hashtoll/discussions
+    about: How to use hashtoll, or whether it fits your case.
+  - name: Documentation
+    url: https://drmaroc.github.io/hashtoll/
+    about: Getting started, each package, the protocol and security.

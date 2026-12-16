@@ -1,0 +1,72 @@
+# SPDX-License-Identifier: Apache-2.0
+name: Accessibility barrier
+description: Something in a hashtoll component or in the documentation is hard or impossible to use.
+type: Bug
+labels: [accessibility]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for telling us. Describe what happened in your own words; you do not need to know any standard or code. You never need to tell us about a disability. [ACCESSIBILITY.md](https://github.com/drmaroc/hashtoll/blob/master/ACCESSIBILITY.md) says how we handle reports.
+
+  - type: textarea
+    id: task
+    attributes:
+      label: What you were trying to do
+      placeholder: e.g. Send a sign-up form with a screen reader
+    validations:
+      required: true
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What got in your way, and what you expected instead.
+    validations:
+      required: true
+
+  - type: dropdown
+    id: impact
+    attributes:
+      label: Could you still do it?
+      options:
+        - No, I could not do it at all
+        - Yes, but only with a lot of effort or help
+        - Yes, but it was confusing or slow
+        - Yes, it is a small inconvenience
+        - I am reporting it for someone else, or I am not sure
+
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where
+      multiple: true
+      options:
+        - React component
+        - Angular component
+        - The widget (@drmaroc/hashtoll without a framework)
+        - Documentation site
+        - I am not sure
+
+  - type: input
+    id: page
+    attributes:
+      label: Page address
+      description: If the barrier is on a public page. Leave out anything personal in the address.
+
+  - type: textarea
+    id: environment
+    attributes:
+      label: Your setup
+      description: Whatever you know; leave out what you do not.
+      placeholder: |
+        Browser and version:
+        Operating system and device:
+        Assistive technology and version (screen reader, magnifier, voice control, switch, ...):
+        Other settings (zoom, high contrast, reduced motion, keyboard only, ...):
+
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Screenshots or recordings
+      description: Optional.
