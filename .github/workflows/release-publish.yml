@@ -190,7 +190,8 @@ jobs:
         run: ./mvnw -B -ntp install -DskipTests
 
       # The secrets only for the deploy: the release profile signs every file, uploads one bundle to the Central Portal
-      # and waits until Central has published it, so a refused bundle fails this job.
+      # and waits until the Portal has validated it, so a refused bundle fails this job; Central publishes it some
+      # minutes later.
       - name: Deploy
         if: steps.unpublished.outputs.projects != ''
         env:
