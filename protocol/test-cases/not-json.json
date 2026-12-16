@@ -1,0 +1,9 @@
+{
+  "description": "The field is base64 but not JSON.",
+  "key": "hashtoll-test-key-published-never-use-outside-tests",
+  "now": 1767225610,
+  "minimumSeconds": 3,
+  "used": [],
+  "answer": "bm90IGpzb24=",
+  "expected": "refused"
+}

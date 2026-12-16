@@ -1,0 +1,9 @@
+{
+  "description": "The field is empty.",
+  "key": "hashtoll-test-key-published-never-use-outside-tests",
+  "now": 1767225610,
+  "minimumSeconds": 3,
+  "used": [],
+  "answer": "",
+  "expected": "refused"
+}

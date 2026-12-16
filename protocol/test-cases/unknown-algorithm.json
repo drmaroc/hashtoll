@@ -1,0 +1,9 @@
+{
+  "description": "Correctly signed, but with an algorithm the server does not accept.",
+  "key": "hashtoll-test-key-published-never-use-outside-tests",
+  "now": 1767225610,
+  "minimumSeconds": 3,
+  "used": [],
+  "answer": "eyJjaGFsbGVuZ2UiOnsicGFyYW1ldGVycyI6eyJhbGdvcml0aG0iOiJTSEEtMjU2IiwiY29zdCI6NTAwMCwiZGF0YSI6eyJpc3N1ZWRBdCI6MTc2NzIyNTYwMH0sImV4cGlyZXNBdCI6MTc2NzIyNjIwMCwia2V5TGVuZ3RoIjozMiwia2V5UHJlZml4IjoiMjVkMzQzODM5NmM0MzI3ZTc3MzM1YzE1Nzk3MzFkNTIiLCJub25jZSI6IjZjM2EwZjFlOWIyZDRjNWE4ZTdmNjA3MTgyOTNhNGI1Iiwic2FsdCI6IjBmMWUyZDNjNGI1YTY5Nzg4Nzk2YTViNGMzZDJlMWYwIn0sInNpZ25hdHVyZSI6ImY3NGU0YWYzNDVlOWIzZTE2MjUwMGI4ZmIwNjA4MWE0NDRlZWUxNzdlZjgyNTUxODY5YzZjMDYzODJjMTY0YjYifSwic29sdXRpb24iOnsiY291bnRlciI6NzMyMSwiZGVyaXZlZEtleSI6IjI1ZDM0MzgzOTZjNDMyN2U3NzMzNWMxNTc5NzMxZDUyYTBmYzA4NzIyNGZjNmE0ZTU2YmFmY2YwMGY5MzA3NWUiLCJ0aW1lIjo4MTIuNH19",
+  "expected": "refused"
+}

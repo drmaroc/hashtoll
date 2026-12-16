@@ -1,0 +1,9 @@
+{
+  "description": "At the second the challenge expires: still accepted.",
+  "key": "hashtoll-test-key-published-never-use-outside-tests",
+  "now": 1767226200,
+  "minimumSeconds": 3,
+  "used": [],
+  "answer": "eyJjaGFsbGVuZ2UiOnsicGFyYW1ldGVycyI6eyJhbGdvcml0aG0iOiJQQktERjIvU0hBLTI1NiIsImNvc3QiOjUwMDAsImRhdGEiOnsiaXNzdWVkQXQiOjE3NjcyMjU2MDB9LCJleHBpcmVzQXQiOjE3NjcyMjYyMDAsImtleUxlbmd0aCI6MzIsImtleVByZWZpeCI6IjI1ZDM0MzgzOTZjNDMyN2U3NzMzNWMxNTc5NzMxZDUyIiwibm9uY2UiOiI2YzNhMGYxZTliMmQ0YzVhOGU3ZjYwNzE4MjkzYTRiNSIsInNhbHQiOiIwZjFlMmQzYzRiNWE2OTc4ODc5NmE1YjRjM2QyZTFmMCJ9LCJzaWduYXR1cmUiOiI0OGY2YWFiNDA3MWUxMWI2YzMwODcwMzg1NGRlNDI4MTcyNGFhY2FjNDA2YmFhOTZjYmViNTlkZTNmMTUzMjE1In0sInNvbHV0aW9uIjp7ImNvdW50ZXIiOjczMjEsImRlcml2ZWRLZXkiOiIyNWQzNDM4Mzk2YzQzMjdlNzczMzVjMTU3OTczMWQ1MmEwZmMwODcyMjRmYzZhNGU1NmJhZmNmMDBmOTMwNzVlIiwidGltZSI6ODEyLjR9fQ==",
+  "expected": "accepted"
+}

@@ -49,10 +49,25 @@ jobs:
       - run: npm ci
       - run: npm run build
 
+  protocol:
+    name: Protocol test cases
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+      - name: The committed cases are the generated ones
+        run: |
+          node protocol/generate.mjs
+          git add --intent-to-add protocol/test-cases
+          git diff --exit-code -- protocol/test-cases
+
   ci-passed:
     name: CI passed
     if: always()
-    needs: [java, typescript]
+    needs: [java, typescript, protocol]
     runs-on: ubuntu-latest
     steps:
       - run: |

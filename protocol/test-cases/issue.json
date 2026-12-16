@@ -1,0 +1,29 @@
+{
+  "description": "Issuing: from these inputs a server builds exactly this challenge. The nonce, salt and counter are random in production; here they are fixed so the result can be compared byte for byte.",
+  "key": "hashtoll-test-key-published-never-use-outside-tests",
+  "now": 1767225600,
+  "settings": {
+    "cost": 5000,
+    "expirySeconds": 600
+  },
+  "nonce": "6c3a0f1e9b2d4c5a8e7f60718293a4b5",
+  "salt": "0f1e2d3c4b5a69788796a5b4c3d2e1f0",
+  "counter": 7321,
+  "expected": {
+    "parameters": {
+      "algorithm": "PBKDF2/SHA-256",
+      "cost": 5000,
+      "data": {
+        "issuedAt": 1767225600
+      },
+      "expiresAt": 1767226200,
+      "keyLength": 32,
+      "keyPrefix": "25d3438396c4327e77335c1579731d52",
+      "nonce": "6c3a0f1e9b2d4c5a8e7f60718293a4b5",
+      "salt": "0f1e2d3c4b5a69788796a5b4c3d2e1f0"
+    },
+    "signature": "48f6aab4071e11b6c308703854de4281724aacac406baa96cbeb59de3f153215"
+  },
+  "expectedCanonicalJson": "{\"algorithm\":\"PBKDF2/SHA-256\",\"cost\":5000,\"data\":{\"issuedAt\":1767225600},\"expiresAt\":1767226200,\"keyLength\":32,\"keyPrefix\":\"25d3438396c4327e77335c1579731d52\",\"nonce\":\"6c3a0f1e9b2d4c5a8e7f60718293a4b5\",\"salt\":\"0f1e2d3c4b5a69788796a5b4c3d2e1f0\"}",
+  "expectedDerivedKey": "25d3438396c4327e77335c1579731d52a0fc087224fc6a4e56bafcf00f93075e"
+}
