@@ -114,39 +114,29 @@ All released together, at one version.
 
 ## Installing
 
-Every package is released at the same version, to GitHub Packages: see the
-[releases](https://github.com/drmaroc/hashtoll/releases). Both registries need a GitHub token with `read:packages`;
-keep it in a CI secret or your own settings, never in a repository.
+Every package is released at the same version, to Maven Central and the npm registry: see the
+[releases](https://github.com/drmaroc/hashtoll/releases). Neither needs a token or a repository setting. Every
+release is on GitHub Packages too (which needs a GitHub token with `read:packages`). 0.1.0 is on the npm registry
+and GitHub Packages, not on Maven Central.
 
-**Java** (Java 21 or later). In `~/.m2/settings.xml`, a server `github` with your user name and the token; in the
-pom:
+**Java** (Java 21 or later):
 
 ```xml
-<repositories>
-  <repository>
-    <id>github</id>
-    <url>https://maven.pkg.github.com/drmaroc/hashtoll</url>
-    <snapshots><enabled>false</enabled></snapshots>
-  </repository>
-</repositories>
-
 <dependency>
   <groupId>com.drmaroc.hashtoll</groupId>
   <artifactId>hashtoll-spring-boot-starter</artifactId> <!-- or hashtoll-core, without Spring -->
-  <version>0.1.0</version>
+  <version>0.1.1</version>
 </dependency>
 ```
 
-**Browser** (Node 22 or later to build). In the project's `.npmrc`, with the token in the environment:
-
-```ini
-@drmaroc:registry=https://npm.pkg.github.com
-//npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}
-```
+**Browser** (Node 22 or later to build):
 
 ```bash
-npm install @drmaroc/hashtoll-react@0.1.0   # React; or @drmaroc/hashtoll, without a framework
+npm install @drmaroc/hashtoll-react   # React; or @drmaroc/hashtoll, without a framework
 ```
+
+Every file on Maven Central is signed, and every npm package carries a provenance statement linking it to the release
+workflow run that built it (`npm audit signatures` checks it).
 
 ## In production
 
@@ -185,6 +175,9 @@ release notes; edit the notes in its description if needed. Merging it tags the 
 GitHub release and publishes the four packages, then opens a pull request that moves `master` to the next development
 version (the next patch, as a snapshot) and adds the release's docs version to the site: merge it. A failed
 publication is resumed with "Re-run failed jobs".
+
+A release becomes `latest` on the npm registry. Actions → **Release · dist-tag** adds, moves or removes a dist-tag of
+both npm packages there, for example to put `latest` back on an earlier version.
 
 ## License
 

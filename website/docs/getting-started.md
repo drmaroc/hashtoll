@@ -9,36 +9,22 @@ see [Browser, no framework](./browser.md); for Java without Spring, [Plain Java]
 
 ## 1. Install
 
-The packages are published to GitHub Packages, which needs a GitHub token with `read:packages`, for Maven and for npm.
-Keep it in a CI secret or your own settings, never in a repository.
+The packages are on Maven Central and the npm registry: no token or repository setting is needed.
 
-**Maven** (Java 21 or later). In `~/.m2/settings.xml`, a server `github` with your user name and the token; in the pom:
+**Maven** (Java 21 or later):
 
 ```xml
-<repositories>
-  <repository>
-    <id>github</id>
-    <url>https://maven.pkg.github.com/drmaroc/hashtoll</url>
-    <snapshots><enabled>false</enabled></snapshots>
-  </repository>
-</repositories>
-
 <dependency>
   <groupId>com.drmaroc.hashtoll</groupId>
   <artifactId>hashtoll-spring-boot-starter</artifactId>
-  <version>0.1.0</version>
+  <version>0.1.1</version>
 </dependency>
 ```
 
-**npm** (Node 22 or later to build). In the project's `.npmrc`, with the token in the environment:
-
-```ini
-@drmaroc:registry=https://npm.pkg.github.com
-//npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}
-```
+**npm** (Node 22 or later to build):
 
 ```bash
-npm install @drmaroc/hashtoll-react@0.1.0
+npm install @drmaroc/hashtoll-react
 ```
 
 ## 2. Set the key
