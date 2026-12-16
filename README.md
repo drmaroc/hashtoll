@@ -21,9 +21,51 @@ All released together, at one version.
 The browser packages wrap the open-source [ALTCHA](https://altcha.org) widget, whose challenge format the protocol
 follows: see [`protocol/`](protocol/README.md).
 
-## Status
+## Installing
 
-Under construction: the protocol, then the Java packages, then the browser packages. Nothing is released yet.
+Every package is released at the same version, to GitHub Packages: see the
+[releases](https://github.com/drmaroc/hashtoll/releases). Both registries need a GitHub token with `read:packages`;
+keep it in a CI secret or your own settings, never in a repository.
+
+**Java** (Java 21 or later). In `~/.m2/settings.xml`, a server `github` with your user name and the token; in the
+pom:
+
+```xml
+<repositories>
+  <repository>
+    <id>github</id>
+    <url>https://maven.pkg.github.com/drmaroc/hashtoll</url>
+    <snapshots><enabled>false</enabled></snapshots>
+  </repository>
+</repositories>
+
+<dependency>
+  <groupId>com.drmaroc.hashtoll</groupId>
+  <artifactId>hashtoll-spring-boot-starter</artifactId> <!-- or hashtoll-core, without Spring -->
+  <version>0.1.0</version>
+</dependency>
+```
+
+**Browser** (Node 22 or later to build). In the project's `.npmrc`, with the token in the environment:
+
+```ini
+@drmaroc:registry=https://npm.pkg.github.com
+//npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}
+```
+
+```bash
+npm install @drmaroc/hashtoll-react@0.1.0   # React; or @drmaroc/hashtoll, without a framework
+```
+
+Each package's README says how to use it: [Spring Boot starter](java/spring-boot-starter/src/main/java/com/drmaroc/hashtoll/spring/package-info.java),
+[`@drmaroc/hashtoll`](typescript/core/README.md), [`@drmaroc/hashtoll-react`](typescript/react/README.md).
+
+## Releasing
+
+Actions → **Release · prepare** → Run workflow, from `master`. It opens a release pull request with the version the
+Conventional Commits call for (below 1.0, a breaking change bumps the minor and anything else the patch) and the
+release notes; edit the notes in its description if needed. Merging it tags the version, publishes the notes as a
+GitHub release and publishes the four packages. A failed publication is resumed with "Re-run failed jobs".
 
 ## Building
 

@@ -1,0 +1,160 @@
+# SPDX-License-Identifier: Apache-2.0
+name: "📦 Release · prepare"
+
+# Step 1 of a release: Actions → "Release · prepare" → Run workflow, from master. It works out the version from the
+# Conventional Commits since the last release (below 1.0, a breaking change bumps the minor and anything else the
+# patch), sets the parent pom's ${revision} on release/v<version>, writes the notes and opens the release pull request.
+# Nothing is tagged or published here: merging that pull request runs release-publish.yml.
+#
+# Running it again while the pull request is open refreshes its notes.
+#
+# The pull request is opened with the release GitHub App's token (vars.RELEASE_APP_ID, secrets.RELEASE_APP_PRIVATE_KEY):
+# one opened with GITHUB_TOKEN starts no workflow, so the required "CI passed" check would never run on it.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version, e.g. 0.2.0 (empty = what the commits call for)"
+        required: false
+        type: string
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: release-prepare
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    name: Prepare the release pull request
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Run from master only
+        if: github.ref != 'refs/heads/master'
+        run: |
+          echo "::error::Run Release · prepare from master, not ${{ github.ref_name }}."
+          exit 1
+
+      - name: Release app token
+        id: app
+        if: vars.RELEASE_APP_ID != ''
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ vars.RELEASE_APP_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+
+      - name: Warn when the pull request will start no CI
+        if: vars.RELEASE_APP_ID == ''
+        run: echo "::warning::No release app configured — the pull request is opened with GITHUB_TOKEN, so no workflow runs on it. Push an empty commit to it, or set RELEASE_APP_ID and RELEASE_APP_PRIVATE_KEY."
+
+      - uses: actions/checkout@v7
+        with:
+          # The notes are built from the history.
+          fetch-depth: 0
+          token: ${{ steps.app.outputs.token || github.token }}
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+
+      - name: Plan the version and notes
+        id: plan
+        env:
+          ASKED: ${{ inputs.version }}
+          RELEASE: .github/scripts/release/release.mjs
+        run: |
+          set -euo pipefail
+          latest=$(node "$RELEASE" latest-tag)
+          range=${latest:+$latest..}HEAD
+          suggested=$(node "$RELEASE" next-version --scheme=semver --range="$range" --latest="$latest")
+          version="${ASKED#v}"
+          version="${version:-$suggested}"
+          node "$RELEASE" check-version --version="$version" --latest="$latest"
+          node "$RELEASE" notes --range="$range" > "$RUNNER_TEMP/release-notes.md"
+          {
+            echo "latest=$latest"
+            echo "version=$version"
+            echo "branch=release/v$version"
+          } >> "$GITHUB_OUTPUT"
+          echo "Latest release: ${latest:-none}; suggested: $suggested; releasing: $version"
+
+      - name: Look for a release already in flight
+        id: existing
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token || github.token }}
+          BRANCH: ${{ steps.plan.outputs.branch }}
+        run: |
+          set -euo pipefail
+          if ! git ls-remote --exit-code --heads origin "refs/heads/$BRANCH" >/dev/null; then
+            exit 0
+          fi
+          url=$(gh pr list --head "$BRANCH" --base master --state open --json url -q '.[0].url')
+          if [ -z "$url" ]; then
+            echo "::error::$BRANCH exists with no open pull request to master. Delete the branch, or pick another version."
+            exit 1
+          fi
+          echo "$BRANCH is already open as $url: refreshing its notes."
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+
+      - name: Set the version
+        if: steps.existing.outputs.url == ''
+        env:
+          VERSION: ${{ steps.plan.outputs.version }}
+        run: |
+          set -euo pipefail
+          # The Java packages take it from the parent pom's ${revision}; the npm packages take it at publish time.
+          sed -i -E "s#<revision>[^<]+</revision>#<revision>$VERSION</revision>#" pom.xml
+          grep -q "<revision>$VERSION</revision>" pom.xml || { echo "::error::Could not set <revision> in pom.xml."; exit 1; }
+
+      - name: Write the pull request body
+        env:
+          VERSION: ${{ steps.plan.outputs.version }}
+          LATEST: ${{ steps.plan.outputs.latest }}
+        run: |
+          set -euo pipefail
+          {
+            echo "Release **$VERSION**${LATEST:+ — the previous release is \`$LATEST\`}."
+            echo
+            echo "Merging this pull request tags \`v$VERSION\`, publishes the notes below as a GitHub release, then publishes the Java packages (\`hashtoll-core\`, \`hashtoll-spring-boot-starter\`) and the npm packages (\`@drmaroc/hashtoll\`, \`@drmaroc/hashtoll-react\`) at this version to GitHub Packages."
+            echo
+            echo "The release body is read from this description at merge time: edit the notes between the markers to change what ships."
+            echo
+            echo "<!-- release-notes:start -->"
+            cat "$RUNNER_TEMP/release-notes.md"
+            echo "<!-- release-notes:end -->"
+          } > "$RUNNER_TEMP/pr-body.md"
+
+      - name: Open the release pull request
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token || github.token }}
+          VERSION: ${{ steps.plan.outputs.version }}
+          BRANCH: ${{ steps.plan.outputs.branch }}
+          EXISTING: ${{ steps.existing.outputs.url }}
+        run: |
+          set -euo pipefail
+          if [ -n "$EXISTING" ]; then
+            gh pr edit "$EXISTING" --body-file "$RUNNER_TEMP/pr-body.md" >/dev/null
+            url=$EXISTING
+          else
+            # This identity and message are what release-publish.yml checks for.
+            git config user.name "github-actions[bot]"
+            git config user.email "github-actions[bot]@users.noreply.github.com"
+            git switch --quiet -c "$BRANCH"
+            git add pom.xml
+            git commit --quiet -m "chore(release): bump version to $VERSION"
+            git push --quiet origin "$BRANCH"
+            url=$(gh pr create --base master --head "$BRANCH" \
+              --title "chore(release): $VERSION" --body-file "$RUNNER_TEMP/pr-body.md")
+            gh pr edit "$url" --add-label release >/dev/null 2>&1 \
+              || echo "::notice::No 'release' label in this repository; the pull request is unlabelled."
+          fi
+          {
+            echo "### Release $VERSION ${EXISTING:+refreshed}${EXISTING:-prepared}"
+            echo
+            echo "Review and merge $url."
+            echo
+            cat "$RUNNER_TEMP/release-notes.md"
+          } >> "$GITHUB_STEP_SUMMARY"
