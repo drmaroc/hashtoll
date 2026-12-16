@@ -8,6 +8,10 @@ name: "📦 Release · publish"
 # Every package is released at the one version (the parent pom's ${revision}). Re-running failed jobs resumes a
 # release: the tag and the GitHub release are kept, and each package a registry already holds at that version is
 # skipped (neither registry overwrites one).
+#
+# Once every package is out, a pull request moves master to the next development version (the next patch, as a
+# snapshot), so later builds do not carry the released version. It is opened with the release GitHub App's token, like
+# the release pull request, so CI runs on it.
 on:
   pull_request:
     types: [closed]
@@ -210,3 +214,68 @@ jobs:
               npm publish --ignore-scripts -w "$workspace"
             fi
           done
+
+  next-snapshot:
+    name: Open the next development version
+    needs: [release, maven, npm]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # GITHUB_TOKEN writes only when no release app is configured; the pull request then starts no CI.
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Release app token
+        id: app
+        if: vars.RELEASE_APP_ID != ''
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.RELEASE_APP_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+          # Only what this job does: push the branch, open and label its pull request.
+          permission-contents: write
+          permission-pull-requests: write
+
+      - name: Warn when the pull request will start no CI
+        if: vars.RELEASE_APP_ID == ''
+        run: echo "::warning::No release app configured — the pull request is opened with GITHUB_TOKEN, so no workflow runs on it. Push an empty commit to it, or set RELEASE_APP_ID and RELEASE_APP_PRIVATE_KEY."
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: master
+          token: ${{ steps.app.outputs.token || github.token }}
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+
+      - name: Open the pull request
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token || github.token }}
+          VERSION: ${{ needs.release.outputs.version }}
+        run: |
+          set -euo pipefail
+          next=$(node .github/scripts/release/release.mjs next-snapshot --version="$VERSION")
+          branch="chore/v$next"
+          # A re-run, or master already moved on: nothing to do.
+          if ! grep -q "<revision>$VERSION</revision>" pom.xml; then
+            echo "::notice::master is no longer at $VERSION; not opening $next."
+            exit 0
+          fi
+          if git ls-remote --exit-code --heads origin "refs/heads/$branch" >/dev/null; then
+            echo "::notice::$branch already exists."
+            exit 0
+          fi
+          sed -i -E "s#<revision>[^<]+</revision>#<revision>$next</revision>#" pom.xml
+          grep -q "<revision>$next</revision>" pom.xml || { echo "::error::Could not set <revision> in pom.xml."; exit 1; }
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git switch --quiet -c "$branch"
+          git add pom.xml
+          # chore(release): is left out of the release notes.
+          git commit --quiet -m "chore(release): begin $next"
+          git push --quiet origin "$branch"
+          url=$(gh pr create --base master --head "$branch" --title "chore(release): begin $next" \
+            --body "Moves master to the next development version after \`v$VERSION\`, so later builds do not carry the released version. Changes \`<revision>\` in \`pom.xml\` only; the next release sets its own version.")
+          gh pr edit "$url" --add-label release >/dev/null 2>&1 || true
+          echo "### Next development version: [$next]($url)" >> "$GITHUB_STEP_SUMMARY"
