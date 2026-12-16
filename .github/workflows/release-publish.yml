@@ -2,12 +2,14 @@
 name: "📦 Release · publish"
 
 # Step 2 of a release: the release pull request opened by release-prepare.yml, once merged into master, is tagged,
-# its notes are published as a GitHub release, and the packages are published at that version to GitHub Packages.
+# its notes are published as a GitHub release, and the packages are published at that version: the Java packages to
+# Maven Central, signed, and the npm packages to the npm registry, through trusted publishing with provenance; both to
+# GitHub Packages too. Each registry has its own job.
 # Every other closed pull request skips every job.
 #
 # Every package is released at the one version (the parent pom's ${revision}). Re-running failed jobs resumes a
 # release: the tag and the GitHub release are kept, and each package a registry already holds at that version is
-# skipped (neither registry overwrites one).
+# skipped (neither registry overwrites one, and nothing published there can be removed).
 #
 # Once every package is out, a pull request moves master to the next development version (the next patch, as a
 # snapshot), so later builds do not carry the released version. It is opened with the release GitHub App's token, like
@@ -98,7 +100,76 @@ jobs:
           echo "### Released [$TAG]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/tag/$TAG)" >> "$GITHUB_STEP_SUMMARY"
 
   maven:
-    name: Publish the Java packages
+    name: Publish the Java packages to Maven Central
+    needs: release
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Publish the tag, not the merge event that produced it.
+          ref: ${{ needs.release.outputs.tag }}
+          persist-credentials: false
+
+      # No dependency cache: a release builds from what Maven Central serves, never from what an earlier run saved.
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          java-version: "21"
+          distribution: temurin
+          # The Central Portal token, read from the environment of the deploy step only (the pom's release profile).
+          server-id: central-portal
+          server-username: CENTRAL_TOKEN_USERNAME
+          server-password: CENTRAL_TOKEN_PASSWORD
+
+      # The parent pom, the core and the starter; the end-to-end test server is never published. Maven Central shows a
+      # package some minutes after the Portal published it: a re-run within them is refused by the Portal, not repeated.
+      - name: Find the packages not published yet
+        id: unpublished
+        env:
+          VERSION: ${{ needs.release.outputs.version }}
+        run: |
+          set -euo pipefail
+          published() {
+            local status
+            status=$(curl -sS -o /dev/null -w '%{http_code}' -I \
+              "https://repo1.maven.org/maven2/com/drmaroc/hashtoll/$1/$VERSION/$1-$VERSION.pom")
+            case "$status" in
+              200) return 0 ;;
+              404) return 1 ;;
+              *) echo "::error::Maven Central answered $status for $1 $VERSION."; exit 1 ;;
+            esac
+          }
+          projects=()
+          for artifact in hashtoll-parent hashtoll-core hashtoll-spring-boot-starter; do
+            if published "$artifact"; then
+              echo "$artifact $VERSION is already published."
+            else
+              projects+=(":$artifact")
+            fi
+          done
+          echo "projects=$(IFS=,; echo "${projects[*]}")" >> "$GITHUB_OUTPUT"
+
+      # Without the secrets: install everything, so a module deployed alone finds the others in the local repository.
+      - name: Build
+        if: steps.unpublished.outputs.projects != ''
+        run: ./mvnw -B -ntp install -DskipTests
+
+      # The secrets only for the deploy: the release profile signs every file, uploads one bundle to the Central Portal
+      # and waits until Central has published it, so a refused bundle fails this job.
+      - name: Deploy
+        if: steps.unpublished.outputs.projects != ''
+        env:
+          CENTRAL_TOKEN_USERNAME: ${{ secrets.CENTRAL_TOKEN_USERNAME }}
+          CENTRAL_TOKEN_PASSWORD: ${{ secrets.CENTRAL_TOKEN_PASSWORD }}
+          MAVEN_GPG_KEY: ${{ secrets.GPG_SIGNING_KEY }}
+          MAVEN_GPG_PASSPHRASE: ${{ secrets.GPG_SIGNING_KEY_PASSWORD }}
+          PROJECTS: ${{ steps.unpublished.outputs.projects }}
+        run: ./mvnw -B -ntp -P release deploy -DskipTests -pl "$PROJECTS"
+
+  maven-github:
+    name: Publish the Java packages to GitHub Packages
     needs: release
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -165,13 +236,13 @@ jobs:
         run: ./mvnw -B -ntp deploy -DskipTests -pl "$PROJECTS"
 
   npm:
-    name: Publish the npm packages
+    name: Build the npm packages
     needs: release
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    # Runs the packages' dependencies, so it gets no publishing token: the packed packages go to npm-publish.
     permissions:
       contents: read
-      packages: write
     defaults:
       run:
         working-directory: typescript
@@ -184,11 +255,9 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "24"
-          registry-url: https://npm.pkg.github.com
-          scope: "@drmaroc"
 
-      # Without the token, and with no install script: the packages are built here, before anything can publish.
-      - name: Build
+      # With no install script.
+      - name: Build and pack
         env:
           VERSION: ${{ needs.release.outputs.version }}
         run: |
@@ -198,20 +267,96 @@ jobs:
           npm pkg set version="$VERSION" -w core -w react
           npm pkg set "dependencies.@drmaroc/hashtoll=$VERSION" -w react
           npm run build -w core -w react
+          mkdir -p "$RUNNER_TEMP/npmjs" "$RUNNER_TEMP/github"
+          npm pack --ignore-scripts --pack-destination "$RUNNER_TEMP/npmjs" -w core -w react
+          # The same build for GitHub Packages, whose packages are private to the organization and carry no provenance.
+          npm pkg set publishConfig.registry=https://npm.pkg.github.com publishConfig.access=restricted -w core -w react
+          npm pkg set publishConfig.provenance=false --json -w core -w react
+          npm pack --ignore-scripts --pack-destination "$RUNNER_TEMP/github" -w core -w react
+          ls "$RUNNER_TEMP/npmjs" "$RUNNER_TEMP/github"
 
-      # The token only here, and no package script runs with it: the build is done.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: npm-packages
+          path: ${{ runner.temp }}/npmjs/*.tgz
+          retention-days: 1
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: npm-packages-github
+          path: ${{ runner.temp }}/github/*.tgz
+          retention-days: 1
+          if-no-files-found: error
+
+  npm-publish:
+    name: Publish the npm packages to the npm registry
+    needs: [release, npm]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # No token: the npm registry trusts this workflow through OIDC (trusted publishing) and signs the provenance. No
+    # checkout and no dependency here: npm alone runs with the OIDC permission.
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: npm-packages
+          path: packages
+
+      # Trusted publishing needs npm 11.5.1 or later. The core first: the component depends on it.
+      - name: Publish
+        env:
+          VERSION: ${{ needs.release.outputs.version }}
+        run: |
+          set -euo pipefail
+          version=$(npm --version)
+          node -e 'const [a,b,c]=process.argv[1].split(".").map(Number); process.exit(a>11||(a===11&&(b>5||(b===5&&c>=1)))?0:1)' "$version" \
+            || { echo "::error::npm $version cannot publish through OIDC (11.5.1 or later)."; exit 1; }
+          for name in hashtoll hashtoll-react; do
+            if npm view "@drmaroc/$name@$VERSION" version >/dev/null 2>&1; then
+              echo "@drmaroc/$name@$VERSION is already published."
+            else
+              npm publish --ignore-scripts "packages/drmaroc-$name-$VERSION.tgz"
+            fi
+          done
+
+  npm-github:
+    name: Publish the npm packages to GitHub Packages
+    needs: [release, npm]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # No checkout and no dependency here: npm alone runs with the token.
+    permissions:
+      packages: write
+    steps:
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+          registry-url: https://npm.pkg.github.com
+          scope: "@drmaroc"
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: npm-packages-github
+          path: packages
+
+      # The core first: the component depends on it.
       - name: Publish
         env:
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           VERSION: ${{ needs.release.outputs.version }}
         run: |
           set -euo pipefail
-          for workspace in core react; do
-            name=$(node -p "require('./$workspace/package.json').name")
-            if npm view "$name@$VERSION" version >/dev/null 2>&1; then
-              echo "$name@$VERSION is already published."
+          for name in hashtoll hashtoll-react; do
+            if npm view "@drmaroc/$name@$VERSION" version >/dev/null 2>&1; then
+              echo "@drmaroc/$name@$VERSION is already published."
             else
-              npm publish --ignore-scripts -w "$workspace"
+              npm publish --ignore-scripts "packages/drmaroc-$name-$VERSION.tgz"
             fi
           done
 
@@ -265,7 +410,7 @@ jobs:
 
   next-snapshot:
     name: Open the next development version
-    needs: [release, maven, npm, docs-version]
+    needs: [release, maven, maven-github, npm-publish, npm-github, docs-version]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     # GITHUB_TOKEN writes only when no release app is configured; the pull request then starts no CI.

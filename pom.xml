@@ -21,9 +21,22 @@
         </license>
     </licenses>
 
+    <organization>
+        <name>drmaroc</name>
+        <url>https://github.com/drmaroc</url>
+    </organization>
+
+    <developers>
+        <developer>
+            <id>hashtoll</id>
+            <name>The hashtoll contributors</name>
+            <url>https://github.com/drmaroc/hashtoll/graphs/contributors</url>
+        </developer>
+    </developers>
+
     <scm>
-        <connection>scm:git:git://github.com/drmaroc/hashtoll.git</connection>
-        <developerConnection>scm:git:ssh://github.com:drmaroc/hashtoll.git</developerConnection>
+        <connection>scm:git:https://github.com/drmaroc/hashtoll.git</connection>
+        <developerConnection>scm:git:ssh://git@github.com/drmaroc/hashtoll.git</developerConnection>
         <url>https://github.com/drmaroc/hashtoll</url>
         <tag>HEAD</tag>
     </scm>
@@ -76,6 +89,7 @@
         </dependencies>
     </dependencyManagement>
 
+    <!-- GitHub Packages, for a deploy without the release profile; the release profile publishes to Maven Central. -->
     <distributionManagement>
         <repository>
             <id>github</id>
@@ -179,4 +193,53 @@
             </plugin>
         </plugins>
     </build>
+
+    <profiles>
+        <profile>
+            <!--
+                Signs every artifact and publishes to Maven Central, for the release workflow only: the key and its
+                passphrase come from the environment (MAVEN_GPG_KEY, MAVEN_GPG_PASSPHRASE), the Portal token from the
+                server "central" of settings.xml. What Central holds can never be removed or replaced.
+            -->
+            <id>release</id>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-gpg-plugin</artifactId>
+                        <version>3.2.8</version>
+                        <configuration>
+                            <!-- Bouncy Castle: signs with the key in the environment, no gpg agent or keyring. -->
+                            <signer>bc</signer>
+                            <bestPractices>true</bestPractices>
+                        </configuration>
+                        <executions>
+                            <execution>
+                                <id>sign-artifacts</id>
+                                <phase>verify</phase>
+                                <goals>
+                                    <goal>sign</goal>
+                                </goals>
+                            </execution>
+                        </executions>
+                    </plugin>
+                    <plugin>
+                        <groupId>org.sonatype.central</groupId>
+                        <artifactId>central-publishing-maven-plugin</artifactId>
+                        <version>0.12.0</version>
+                        <extensions>true</extensions>
+                        <configuration>
+                            <publishingServerId>central-portal</publishingServerId>
+                            <excludeArtifacts>
+                                <artifact>hashtoll-e2e-server</artifact>
+                            </excludeArtifacts>
+                            <autoPublish>true</autoPublish>
+                            <!-- The job fails unless Central accepted and published every package. -->
+                            <waitUntil>published</waitUntil>
+                        </configuration>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+    </profiles>
 </project>
