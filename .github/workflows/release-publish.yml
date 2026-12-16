@@ -295,7 +295,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     # No token: the npm registry trusts this workflow through OIDC (trusted publishing) and signs the provenance. No
-    # checkout and no dependency here: npm alone runs with the OIDC permission.
+    # checkout and no dependency here: npm alone runs with the OIDC permission. The trusted publisher of this workflow
+    # on npmjs should allow publishing only: dist-tag.yml moves tags afterwards.
     permissions:
       id-token: write
     steps:
@@ -308,15 +309,16 @@ jobs:
           name: npm-packages
           path: packages
 
-      # Trusted publishing needs npm 11.5.1 or later. The core first: the component depends on it.
+      # The npm of dist-tag.yml, whatever Node 24 bundles: trusted publishing needs 11.5.1 or later.
+      - name: Install npm
+        run: npm install --global --ignore-scripts npm@11.21.3
+
+      # The core first: the component depends on it.
       - name: Publish
         env:
           VERSION: ${{ needs.release.outputs.version }}
         run: |
           set -euo pipefail
-          version=$(npm --version)
-          node -e 'const [a,b,c]=process.argv[1].split(".").map(Number); process.exit(a>11||(a===11&&(b>5||(b===5&&c>=1)))?0:1)' "$version" \
-            || { echo "::error::npm $version cannot publish through OIDC (11.5.1 or later)."; exit 1; }
           for name in hashtoll hashtoll-react; do
             if npm view "@drmaroc/$name@$VERSION" version >/dev/null 2>&1; then
               echo "@drmaroc/$name@$VERSION is already published."

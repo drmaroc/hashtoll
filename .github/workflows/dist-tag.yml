@@ -1,0 +1,112 @@
+# SPDX-License-Identifier: Apache-2.0
+name: "📦 Release · dist-tag"
+
+# Adds, moves or removes a dist-tag of the npm packages on the npm registry, through trusted publishing (OIDC): to put
+# `latest` back on an earlier version, or point another tag at one. Both packages share one version, so both are tagged
+# unless one is picked. The trusted publisher of this workflow on npmjs should allow dist-tag changes only; the one of
+# release-publish.yml, publishing only. GitHub Packages is left as published.
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: Add (or move) the tag, or remove it
+        type: choice
+        options:
+          - add
+          - rm
+        default: add
+      tag:
+        description: Dist-tag, e.g. latest, next
+        type: string
+        required: true
+      version:
+        description: Version to tag, e.g. 0.2.0 (not for rm)
+        type: string
+        required: false
+      package:
+        description: Package
+        type: choice
+        options:
+          - both
+          - "@drmaroc/hashtoll"
+          - "@drmaroc/hashtoll-react"
+        default: both
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dist-tag
+  cancel-in-progress: false
+
+jobs:
+  dist-tag:
+    name: ${{ inputs.action }} ${{ inputs.tag }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # No checkout and no dependency: npm alone runs with the OIDC permission.
+    permissions:
+      id-token: write
+    env:
+      # Inputs are data, never interpolated into a script.
+      ACTION: ${{ inputs.action }}
+      TAG: ${{ inputs.tag }}
+      VERSION: ${{ inputs.version }}
+      PACKAGE: ${{ inputs.package }}
+    steps:
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+
+      # Changing a dist-tag through OIDC needs npm 11.21.0 or later; Node 24 may bundle an older one.
+      - name: Install npm
+        run: npm install --global --ignore-scripts npm@11.21.3
+
+      - name: Check the inputs
+        run: |
+          set -euo pipefail
+          fail() { echo "::error::$*"; exit 1; }
+          # A tag that reads as a version range would be taken for one by npm install.
+          [[ "$TAG" =~ ^[a-z][a-z0-9-]*$ ]] || fail "'$TAG' is not a dist-tag: lower-case letters, digits and '-', starting with a letter."
+          if [ "$ACTION" = add ]; then
+            [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]] || fail "'$VERSION' is not a version."
+          else
+            [ "$TAG" != latest ] || fail "latest cannot be removed, only moved to another version."
+          fi
+
+      - name: Change the dist-tag
+        run: |
+          set -euo pipefail
+          if [ "$PACKAGE" = both ]; then
+            packages=("@drmaroc/hashtoll" "@drmaroc/hashtoll-react")
+          else
+            packages=("$PACKAGE")
+          fi
+          # Every package must have the version before any tag moves: the two stay in step.
+          if [ "$ACTION" = add ]; then
+            for package in "${packages[@]}"; do
+              npm view "$package@$VERSION" version >/dev/null 2>&1 \
+                || { echo "::error::$package@$VERSION is not on the npm registry."; exit 1; }
+            done
+          fi
+          for package in "${packages[@]}"; do
+            if [ "$ACTION" = add ]; then
+              npm dist-tag add "$package@$VERSION" "$TAG"
+            else
+              npm dist-tag rm "$package" "$TAG"
+            fi
+          done
+
+      - name: Current dist-tags
+        if: always()
+        run: |
+          {
+            echo "### Dist-tags"
+            for package in "@drmaroc/hashtoll" "@drmaroc/hashtoll-react"; do
+              echo
+              echo "**$package**"
+              echo '```'
+              npm dist-tag ls "$package" || true
+              echo '```'
+            done
+          } >> "$GITHUB_STEP_SUMMARY"
