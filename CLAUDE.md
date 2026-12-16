@@ -31,3 +31,13 @@ internal links, issue numbers of other repositories, secrets or real data, in co
 - Every source file starts with the Apache-2.0 SPDX header (`SPDX-License-Identifier: Apache-2.0`).
 - One branch, `master`: branch from it, merge back through a pull request; never push to it directly.
 - Conventional Commits, signed off (`git commit -s`).
+
+## Claude Code setup
+
+Shared through `.claude/` (personal settings go in `.claude/settings.local.json` and `CLAUDE.local.md`, both
+git-ignored):
+
+- Skills: `protocol-change` (protocol, cases, then every implementation), `release` (prepare, publish, resume,
+  dist-tags), `commit` (branch, Conventional Commits, sign-off).
+- Agents, read-only: `code-reviewer` (bugs and the rules above) and `security-reviewer` (checks, limits, workflows).
+- `settings.json`: build and test commands allowed without a prompt; secret files, publishing and force-pushes denied.
