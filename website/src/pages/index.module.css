@@ -1,0 +1,46 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+.hero {
+  padding: 4rem 0 3rem;
+  text-align: center;
+  background: var(--ifm-background-surface-color);
+  border-bottom: 1px solid var(--ifm-toc-border-color);
+}
+
+.logo {
+  display: block;
+  margin: 0 auto 1rem;
+}
+
+.title {
+  font-size: 3rem;
+  margin-bottom: 0.5rem;
+}
+
+.tagline {
+  font-size: 1.35rem;
+  margin-bottom: 0.25rem;
+}
+
+.subtitle {
+  color: var(--ifm-color-emphasis-700);
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  justify-content: center;
+  margin-top: 1.5rem;
+}
+
+.features {
+  padding: 2rem 0 3rem;
+  background: var(--ifm-background-surface-color);
+  border-top: 1px solid var(--ifm-toc-border-color);
+}
+
+.note {
+  margin: 0;
+  text-align: center;
+  color: var(--ifm-color-emphasis-700);
+}

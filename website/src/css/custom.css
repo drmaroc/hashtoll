@@ -1,0 +1,35 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/* The logo's amber: darker in light mode so links keep their contrast on white. */
+:root {
+  --ifm-color-primary: #b45309;
+  --ifm-color-primary-dark: #a24b08;
+  --ifm-color-primary-darker: #994607;
+  --ifm-color-primary-darkest: #7e3a06;
+  --ifm-color-primary-light: #c65b0a;
+  --ifm-color-primary-lighter: #cf5f0a;
+  --ifm-color-primary-lightest: #ea6c0c;
+  --ifm-code-font-size: 95%;
+  --docusaurus-highlighted-code-line-bg: rgba(0, 0, 0, 0.1);
+}
+
+[data-theme='dark'] {
+  --ifm-color-primary: #f59e0b;
+  --ifm-color-primary-dark: #e08e0a;
+  --ifm-color-primary-darker: #d08609;
+  --ifm-color-primary-darkest: #ab6e08;
+  --ifm-color-primary-light: #f6a929;
+  --ifm-color-primary-lighter: #f7af38;
+  --ifm-color-primary-lightest: #f9c164;
+  --ifm-background-color: #0d1117;
+  --ifm-background-surface-color: #111827;
+  --docusaurus-highlighted-code-line-bg: rgba(0, 0, 0, 0.3);
+}
+
+/* White text on the dark amber, dark text on the bright one: both above 4.5:1. */
+.button--primary {
+  --ifm-button-color: #ffffff;
+}
+
+[data-theme='dark'] .button--primary {
+  --ifm-button-color: #111827;
+}
