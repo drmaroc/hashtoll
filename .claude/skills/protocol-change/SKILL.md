@@ -36,6 +36,7 @@ them and fails when the committed ones differ. Add a case for every new check or
 | Package | Code | Runs the cases in |
 | --- | --- | --- |
 | Java core | `java/core/src/main/java/com/drmaroc/hashtoll/` | `ProtocolCasesTest`, `AnswersTest` |
+| Test solver | `java/test/src/main/java/com/drmaroc/hashtoll/test/` | `HashtollSolverTest` |
 | Spring Boot starter | `java/spring-boot-starter/` | `TestAnswers` |
 | TypeScript core | `typescript/core/src/` | `test/protocol.test.ts`, `test/client.test.ts` |
 | Browser tests | `java/e2e-server`, `typescript/e2e` | Playwright |

@@ -141,6 +141,65 @@ With Micrometer, two counters:
 The starter does not look at addresses. Rate-limit by address in front of the application or in it, and trust
 forwarded addresses only from your own proxy. See [Security](./security.md).
 
+## Testing
+
+`com.drmaroc.hashtoll:hashtoll-test` makes answers in your tests the way a browser does. Add it with the starter's
+version, in test scope only:
+
+```xml
+<dependency>
+  <groupId>com.drmaroc.hashtoll</groupId>
+  <artifactId>hashtoll-test</artifactId>
+  <version>${hashtoll.version}</version> <!-- the starter's version -->
+  <scope>test</scope>
+</dependency>
+```
+
+`HashtollSolver.fresh(key)` returns a fresh answer for an application running with `key`: a cheap challenge signed
+with it, issued 5 minutes ago and valid for an hour, then solved in milliseconds. It passes any
+`hashtoll.minimum-time` under 5 minutes. When the application has a `Clock` bean, pass that clock:
+`fresh(key, clock)`.
+
+```java
+@SpringBootTest(properties = "hashtoll.key=" + TEST_KEY)
+@AutoConfigureMockMvc
+class SignUpTest {
+
+    @Autowired
+    MockMvc mvc;
+
+    @Test
+    void refusesAReusedAnswer() throws Exception {
+        String answer = HashtollSolver.fresh(TEST_KEY);
+        mvc.perform(post("/sign-up").header("Hashtoll", answer).contentType(APPLICATION_JSON).content(form))
+                .andExpect(status().isCreated());
+        mvc.perform(post("/sign-up").header("Hashtoll", answer).contentType(APPLICATION_JSON).content(form))
+                .andExpect(status().isBadRequest());
+    }
+}
+```
+
+Use a test key of at least 32 bytes, never the production one. An answer made with another key is refused, for
+testing a forged answer; `HashtollSolver.solve(challenge)` answers a challenge your test got from the endpoint.
+
+Two things to know:
+
+- **MockMvc built by hand.** `@AutoConfigureMockMvc` applies the starter's filters. With
+  `MockMvcBuilders.webAppContextSetup(context)`, add the filter of the `hashtollRereadableBodyFilter` registration,
+  or an answer sent in a JSON body is not read (MockMvc does not apply `FilterRegistrationBean`s). The header and
+  form fields work either way.
+
+  ```java
+  FilterRegistrationBean<?> body = context.getBean("hashtollRereadableBodyFilter", FilterRegistrationBean.class);
+  MockMvc mvc = MockMvcBuilders.webAppContextSetup(context).addFilters(body.getFilter()).build();
+  ```
+
+- **JDBC store in a test transaction.** In a `@Transactional` test on PostgreSQL, the check runs in the test's
+  transaction, and a reused answer's duplicate key aborts it: every later database access of the test fails. Make the
+  reuse the test's last database access, or run that test without a transaction.
+
+The [Javadoc of `hashtoll-test`](pathname:///api/java/test/index.html) describes the solver.
+
 ## API reference
 
 The [Javadoc of `hashtoll-spring-boot-starter`](pathname:///api/java/spring-boot-starter/index.html) describes every
