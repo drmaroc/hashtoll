@@ -29,8 +29,8 @@
     "@angular/build": "22.3.2",
     "@angular/cli": "22.3.2",
     "@angular/compiler-cli": "22.3.3",
-    "@playwright/test": "1.66.0",
+    "@playwright/test": "1.66.1",
     "typescript": "6.0.3",
-    "vite": "8.4.4"
+    "vite": "8.4.5"
   }
 }
