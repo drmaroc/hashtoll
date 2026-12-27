@@ -33,6 +33,6 @@
     "prepublishOnly": "npm run build"
   },
   "dependencies": {
-    "altcha": "3.9.0"
+    "altcha": "3.9.2"
   }
 }
