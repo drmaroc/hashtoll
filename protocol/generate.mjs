@@ -176,6 +176,9 @@ const cases = [
   check('json-array', 'The JSON is not an object.', 'refused', answerOfJsonText('[]')),
   check('test-mode', 'The widget\'s test-mode answer, with no challenge or solution.', 'refused',
     answerOfJsonText(JSON.stringify({ challenge: null, solution: null, test: true }))),
+  check('duplicate-member', 'The counter appears twice, the right one last: refused, whichever a parser would keep.',
+    'refused', answerOfJsonText(JSON.stringify({ challenge, solution })
+      .replace(`"counter":${COUNTER}`, `"counter":0,"counter":${COUNTER}`))),
 ];
 
 // --- write -------------------------------------------------------------------------------------------------------
