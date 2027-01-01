@@ -7,7 +7,7 @@ import type { AltchaGlobal, Configuration, Strings } from "altcha/types";
 import { ANSWER_FIELD } from "./protocol.js";
 
 /** The version of the ALTCHA widget the browser packages use, the one `protocol/README.md` pins. */
-export const WIDGET_VERSION = "3.9.0";
+export const WIDGET_VERSION = "3.9.2";
 
 /** When the widget starts solving. */
 export type WidgetStart = "onload" | "onfocus" | "onsubmit" | "off";
