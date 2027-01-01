@@ -91,7 +91,7 @@ The server decides with this information only: the answer, its key, `now`, the m
 3 seconds) and the challenges it has marked used. It refuses the answer when any check fails, in this order:
 
 1. **Shape.** The field decodes as base64, then as UTF-8 JSON, to an object with exactly the members `challenge`
-   and `solution`, where:
+   and `solution`, where no object, at any depth, has the same member twice, and:
    - `challenge` has exactly `parameters` and `signature`; `signature` is 64 hex characters;
    - `parameters` has exactly the members of section 1, each of the type shown there: `cost`, `expiresAt` and
      `data.issuedAt` positive integers, `keyLength` an integer, `nonce` and `salt` 32 hex characters, `keyPrefix`
