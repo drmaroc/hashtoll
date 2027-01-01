@@ -38,9 +38,13 @@ jobs:
           TESTCONTAINERS_RYUK_DISABLED: "true"
 
   typescript:
-    name: Browser packages
+    name: TypeScript packages
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    strategy:
+      matrix:
+        # The oldest Node supported, and the one the releases are built with.
+        node: ["22", "24"]
     defaults:
       run:
         working-directory: typescript
@@ -50,7 +54,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: "24"
+          node-version: ${{ matrix.node }}
           cache: npm
           cache-dependency-path: typescript/package-lock.json
       - run: npm ci

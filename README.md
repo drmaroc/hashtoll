@@ -75,6 +75,19 @@ ResponseEntity<Void> signUp(@RequestBody SignUp form) { … }
 The starter serves challenges at `GET /hashtoll/challenge` and takes the answer from the `Hashtoll` header, or from
 the `hashtoll` field of a form or JSON body.
 
+**Server (JavaScript).** With Next.js, Hono or anything that has `Request` and `Response`; Express and Fastify too:
+
+```ts
+const hashtoll = createHashtoll({ key: process.env.HASHTOLL_KEY!, usedAnswers });
+
+// GET /hashtoll/challenge
+return hashtoll.challengeResponse();
+
+// POST /sign-up
+const { accepted } = await hashtoll.checkRequest(request);
+if (!accepted) return refusalResponse();
+```
+
 **Browser (React).** Put the component inside the form, and send the form once it is ready:
 
 ```tsx
@@ -110,6 +123,7 @@ All released together, at one version.
 | [`com.drmaroc.hashtoll:hashtoll-core`](java/core/src/main/java/com/drmaroc/hashtoll/package-info.java) | Issuing and checking challenges in any Java application (Java 21+); no dependency beyond the JDK |
 | [`com.drmaroc.hashtoll:hashtoll-spring-boot-starter`](java/spring-boot-starter/src/main/java/com/drmaroc/hashtoll/spring/package-info.java) | Spring Boot 4: settings, the challenge endpoint, `@HashtollRequired`, memory and JDBC stores for used answers, Micrometer metrics |
 | [`com.drmaroc.hashtoll:hashtoll-test`](java/test/src/main/java/com/drmaroc/hashtoll/test/package-info.java) | A solver for applications' tests: answers the server accepts, made the way a browser does; test scope only |
+| [`@drmaroc/hashtoll-server`](typescript/server/README.md) | Issuing and checking challenges on a JavaScript server (Node 22+), with memory, Redis and PostgreSQL stores for used answers; no dependency |
 | [`@drmaroc/hashtoll`](typescript/core/README.md) | The browser, without a framework: fetching a challenge, solving it, attaching the answer to a form or a request |
 | [`@drmaroc/hashtoll-react`](typescript/react/README.md) | A React 19 component for forms, usable in Next.js client components |
 | [`@drmaroc/hashtoll-angular`](typescript/angular/README.md) | An Angular 22 component for forms, a form control, with server-side rendering |
@@ -131,6 +145,12 @@ and GitHub Packages, not on Maven Central.
 </dependency>
 ```
 
+**JavaScript server** (Node 22 or later):
+
+```bash
+npm install @drmaroc/hashtoll-server
+```
+
 **Browser** (Node 22 or later to build):
 
 ```bash
@@ -145,9 +165,10 @@ workflow run that built it (`npm audit signatures` checks it).
 ## In production
 
 - **Rate-limit** the challenge endpoint and every protected endpoint, by client address.
-- **Use the JDBC store** (`hashtoll.store=jdbc`) when several instances check answers, and in production: the memory
-  store refuses every answer once full.
-- **Send the answer in the header** for endpoints whose JSON bodies exceed `hashtoll.max-body-size` (64 KB by default).
+- **Use a shared store** when several instances check answers, and in production: JDBC (`hashtoll.store=jdbc`) in Java,
+  Redis or PostgreSQL in JavaScript. The memory store is each process's own, and refuses every answer once full.
+- **Send the answer in the header** for endpoints whose JSON bodies exceed 64 KB, or raise the
+  limit (`hashtoll.max-body-size`, `maxBodyBytes`).
 
 [SECURITY.md](SECURITY.md) says what hashtoll does and does not protect against, and how to report a vulnerability.
 
@@ -157,6 +178,7 @@ workflow run that built it (`npm audit signatures` checks it).
 | --- | --- |
 | [`protocol/`](protocol/README.md) | The protocol, the contract between server and browser, and its shared test cases |
 | `java/core`, `java/spring-boot-starter` | The Java packages; `java/e2e-server` is the server of the browser tests, never published |
+| `typescript/server` | The package for JavaScript servers |
 | `typescript/core`, `typescript/react`, `typescript/angular` | The browser packages; `typescript/e2e` holds the browser tests (Playwright) |
 | [`website/`](website/README.md) | The documentation site (Docusaurus), deployed to GitHub Pages |
 
@@ -164,7 +186,7 @@ workflow run that built it (`npm audit signatures` checks it).
 
 ```bash
 ./mvnw verify                                  # Java packages
-(cd typescript && npm ci && npm run build && npm test)   # browser packages
+(cd typescript && npm ci && npm run build && npm test)   # TypeScript packages
 ./mvnw -pl java/e2e-server -am package -DskipTests && (cd typescript && npm run e2e)   # browser tests
 ```
 
@@ -176,7 +198,7 @@ protocol.
 Actions → **Release · prepare** → Run workflow, from `master`. It opens a release pull request with the version the
 Conventional Commits call for (below 1.0, a breaking change bumps the minor and anything else the patch) and the
 release notes; edit the notes in its description if needed. Merging it tags the version, publishes the notes as a
-GitHub release and publishes the four packages, then opens a pull request that moves `master` to the next development
+GitHub release and publishes the packages, then opens a pull request that moves `master` to the next development
 version (the next patch, as a snapshot) and adds the release's docs version to the site: merge it. A failed
 publication is resumed with "Re-run failed jobs".
 

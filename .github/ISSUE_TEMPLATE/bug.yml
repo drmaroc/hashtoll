@@ -23,6 +23,7 @@ body:
         - "@drmaroc/hashtoll"
         - "@drmaroc/hashtoll-react"
         - "@drmaroc/hashtoll-angular"
+        - "@drmaroc/hashtoll-server"
         - Protocol or test cases
         - Documentation
     validations:

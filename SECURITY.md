@@ -22,9 +22,11 @@ What to set up around it:
 
 - **A rate limit** on the challenge endpoint and on every protected endpoint. Each challenge and each answer costs
   the server one key derivation.
-- **The JDBC store in production.** The memory store fails closed: once full, it refuses every answer until the used
-  ones expire.
-- **The answer in the header for large bodies.** A JSON body is read to find the answer only up to
-  `hashtoll.max-body-size` (64 KB by default); a larger one is refused.
+- **A shared store in production**: JDBC in Java, Redis or PostgreSQL in JavaScript. The memory store is each process's
+  own, so several instances, or serverless functions, would each accept the same answer once. It fails closed: once
+  full, it refuses every answer until the used ones expire.
+- **The answer in the header for large bodies.** A body is read to find the answer only up to a limit, 64 KB by default
+  (`hashtoll.max-body-size` for a JSON body in Spring Boot, `maxBodyBytes` for any body in JavaScript); a larger one is
+  refused.
 - **Labels you wrote.** The widget renders its `footer` label as HTML: never pass text from users or other untrusted
   sources to `setLabels`. The React component's `labels` are rendered as text.

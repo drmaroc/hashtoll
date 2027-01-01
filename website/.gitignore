@@ -21,6 +21,7 @@ yarn-error.log*
 
 # Copied from the repository by scripts/sync-docs.mjs before start and build
 /docs/protocol.md
+/docs/javascript-server.md
 /docs/browser.md
 /docs/react.md
 /docs/angular.md

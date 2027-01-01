@@ -27,7 +27,9 @@
 
 hashtoll for React and Next.js forms: one component inside the form. It fetches a challenge from your server as soon
 as the form is shown, solves it without any action from the visitor, and puts the answer in a hidden field. The server
-side is the Spring Boot starter, or any server that follows [the protocol](https://drmaroc.github.io/hashtoll/docs/protocol).
+side is the Spring Boot starter,
+[`@drmaroc/hashtoll-server`](https://www.npmjs.com/package/@drmaroc/hashtoll-server) on a JavaScript server, Next.js
+included, or any server that follows [the protocol](https://drmaroc.github.io/hashtoll/docs/protocol).
 
 React 19. It works in Next.js client components: the package is marked `"use client"`, and the widget is rendered in
 the browser only, after the component is mounted.

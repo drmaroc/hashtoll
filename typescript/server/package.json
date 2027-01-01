@@ -19,7 +19,8 @@
     }
   },
   "files": [
-    "dist"
+    "dist",
+    "schema.sql"
   ],
   "engines": {
     "node": ">=22"
@@ -34,5 +35,10 @@
     "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p test/tsconfig.json",
     "test": "vitest run",
     "prepublishOnly": "npm run build"
+  },
+  "devDependencies": {
+    "@types/pg": "8.23.1",
+    "pg": "8.23.1",
+    "redis": "6.4.0"
   }
 }
