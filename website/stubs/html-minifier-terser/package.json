@@ -1,0 +1,8 @@
+{
+  "name": "html-minifier-terser",
+  "version": "0.0.0-stub",
+  "private": true,
+  "description": "Stands in for html-minifier-terser, which this site never runs: see index.js.",
+  "license": "Apache-2.0",
+  "main": "index.js"
+}
