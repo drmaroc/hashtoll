@@ -5,7 +5,8 @@ sidebar_position: 2
 ---
 
 This page protects one form: a Spring Boot endpoint, and a React form that sends to it. For a page without a framework,
-see [Browser, no framework](./browser.md); for Java without Spring, [Plain Java](./java.md).
+see [Browser, no framework](./browser.md); for Java without Spring, [Plain Java](./java.md); for a
+Node server, [JavaScript server](./javascript-server.md).
 
 ## 1. Install
 

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 /**
- * Copies the documents that live next to the code into the site, so each is written once: the protocol, the browser
+ * Copies the documents that live next to the code into the site, so each is written once: the protocol, the npm
  * packages' READMEs and the security policy. Each gets front matter, loses its title (the page has one) and its
  * license section (the site has one) and what is marked for the package page only (badges, links to the site), and has
  * its links rewritten: to the matching page when the site has one, else to the file on GitHub, at master or at DOCS_REF
@@ -29,6 +29,7 @@ const GITHUB_TREE = `https://github.com/drmaroc/hashtoll/tree/${ref}/`;
 /** Repository files the site has a page for, by path from the repository root. */
 const PAGES = {
   'protocol/README.md': 'protocol.md',
+  'typescript/server/README.md': 'javascript-server.md',
   'typescript/core/README.md': 'browser.md',
   'typescript/react/README.md': 'react.md',
   'typescript/angular/README.md': 'angular.md',
@@ -39,15 +40,17 @@ const PAGES = {
 const DIRECTORIES = new Set(['protocol/test-cases']);
 
 const SOURCES = [
-  { from: 'protocol/README.md', title: 'Protocol', position: 8,
+  { from: 'protocol/README.md', title: 'Protocol', position: 9,
     description: 'The contract between a server and the browser: the challenge, the work and the checks.' },
-  { from: 'typescript/core/README.md', title: 'Browser, no framework', position: 5,
+  { from: 'typescript/server/README.md', title: 'JavaScript server', position: 5,
+    description: 'The @drmaroc/hashtoll-server package: Next.js, Hono, Express, Fastify, and stores for used answers.' },
+  { from: 'typescript/core/README.md', title: 'Browser, no framework', position: 6,
     description: 'The @drmaroc/hashtoll package: the widget in a plain form, or a request the page builds itself.' },
-  { from: 'typescript/react/README.md', title: 'React', position: 6,
+  { from: 'typescript/react/README.md', title: 'React', position: 7,
     description: 'The @drmaroc/hashtoll-react component for React and Next.js forms.' },
-  { from: 'typescript/angular/README.md', title: 'Angular', position: 7,
+  { from: 'typescript/angular/README.md', title: 'Angular', position: 8,
     description: 'The @drmaroc/hashtoll-angular component for Angular forms, with server-side rendering.' },
-  { from: 'SECURITY.md', title: 'Security', position: 9,
+  { from: 'SECURITY.md', title: 'Security', position: 10,
     description: 'What hashtoll protects against, what to set up around it, and how to report a vulnerability.' },
 ];
 

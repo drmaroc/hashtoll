@@ -42,6 +42,7 @@ body:
         - "@drmaroc/hashtoll"
         - "@drmaroc/hashtoll-react"
         - "@drmaroc/hashtoll-angular"
+        - "@drmaroc/hashtoll-server"
         - Protocol
         - Documentation
         - A new package

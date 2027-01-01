@@ -27,8 +27,9 @@
 
 hashtoll for Angular forms: one standalone component inside the form, which is also a form control. It fetches a
 challenge from your server as soon as the form is shown, solves it without any action from the visitor, and gives the
-answer to the form. The server side is the Spring Boot starter, or any server that follows
-[the protocol](https://drmaroc.github.io/hashtoll/docs/protocol).
+answer to the form. The server side is the Spring Boot starter,
+[`@drmaroc/hashtoll-server`](https://www.npmjs.com/package/@drmaroc/hashtoll-server) on a JavaScript server, or any
+server that follows [the protocol](https://drmaroc.github.io/hashtoll/docs/protocol).
 
 Angular 22. It works with server-side rendering and prerendering: the server renders the status line, and the widget
 is created in the browser only, after hydration.

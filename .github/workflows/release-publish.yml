@@ -298,19 +298,19 @@ jobs:
           set -euo pipefail
           npm ci --ignore-scripts
           # package.json carries no version of its own: the tag is the one version, the components need the core at it.
-          npm pkg set version="$VERSION" -w core -w react -w angular
+          npm pkg set version="$VERSION" -w core -w react -w angular -w server
           npm pkg set "dependencies.@drmaroc/hashtoll=$VERSION" -w react -w angular
-          npm run build -w core -w react -w angular
+          npm run build -w core -w react -w angular -w server
           mkdir -p "$RUNNER_TEMP/npmjs" "$RUNNER_TEMP/github"
           # The Angular package is its build output, angular/dist, with the package.json ng-packagr writes there.
-          npm pack --ignore-scripts --pack-destination "$RUNNER_TEMP/npmjs" -w core -w react
+          npm pack --ignore-scripts --pack-destination "$RUNNER_TEMP/npmjs" -w core -w react -w server
           npm pack --ignore-scripts --pack-destination "$RUNNER_TEMP/npmjs" ./angular/dist
           # The same build for GitHub Packages, whose packages are private to the organization and carry no provenance.
-          npm pkg set publishConfig.registry=https://npm.pkg.github.com publishConfig.access=restricted -w core -w react
-          npm pkg set publishConfig.provenance=false --json -w core -w react
+          npm pkg set publishConfig.registry=https://npm.pkg.github.com publishConfig.access=restricted -w core -w react -w server
+          npm pkg set publishConfig.provenance=false --json -w core -w react -w server
           npm pkg set --prefix angular/dist publishConfig.registry=https://npm.pkg.github.com publishConfig.access=restricted
           npm pkg set --prefix angular/dist publishConfig.provenance=false --json
-          npm pack --ignore-scripts --pack-destination "$RUNNER_TEMP/github" -w core -w react
+          npm pack --ignore-scripts --pack-destination "$RUNNER_TEMP/github" -w core -w react -w server
           npm pack --ignore-scripts --pack-destination "$RUNNER_TEMP/github" ./angular/dist
           ls "$RUNNER_TEMP/npmjs" "$RUNNER_TEMP/github"
 
@@ -361,7 +361,7 @@ jobs:
         run: |
           set -euo pipefail
           staged=()
-          for name in hashtoll hashtoll-react hashtoll-angular; do
+          for name in hashtoll hashtoll-react hashtoll-angular hashtoll-server; do
             if npm view "@drmaroc/$name@$VERSION" version >/dev/null 2>&1; then
               echo "@drmaroc/$name@$VERSION is already published."
             else
@@ -405,7 +405,7 @@ jobs:
           VERSION: ${{ needs.release.outputs.version }}
         run: |
           set -euo pipefail
-          for name in hashtoll hashtoll-react hashtoll-angular; do
+          for name in hashtoll hashtoll-react hashtoll-angular hashtoll-server; do
             if npm view "@drmaroc/$name@$VERSION" version >/dev/null 2>&1; then
               echo "@drmaroc/$name@$VERSION is already published."
             else

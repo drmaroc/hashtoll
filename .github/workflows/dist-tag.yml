@@ -31,6 +31,7 @@ on:
           - "@drmaroc/hashtoll"
           - "@drmaroc/hashtoll-react"
           - "@drmaroc/hashtoll-angular"
+          - "@drmaroc/hashtoll-server"
         default: all
 
 permissions:
@@ -80,13 +81,14 @@ jobs:
           set -euo pipefail
           if [ "$PACKAGE" = all ]; then
             packages=("@drmaroc/hashtoll" "@drmaroc/hashtoll-react")
-            # The Angular package came later: versions before it have no Angular package to tag.
-            angular="@drmaroc/hashtoll-angular"
-            if npm view "$angular${VERSION:+@$VERSION}" version 2>/dev/null | grep -q .; then
-              packages+=("$angular")
-            else
-              echo "::notice::$angular${VERSION:+@$VERSION} is not on the npm registry: left out."
-            fi
+            # These came later: versions before them have no such package to tag.
+            for later in "@drmaroc/hashtoll-angular" "@drmaroc/hashtoll-server"; do
+              if npm view "$later${VERSION:+@$VERSION}" version 2>/dev/null | grep -q .; then
+                packages+=("$later")
+              else
+                echo "::notice::$later${VERSION:+@$VERSION} is not on the npm registry: left out."
+              fi
+            done
           else
             packages=("$PACKAGE")
           fi
@@ -110,7 +112,7 @@ jobs:
         run: |
           {
             echo "### Dist-tags"
-            for package in "@drmaroc/hashtoll" "@drmaroc/hashtoll-react" "@drmaroc/hashtoll-angular"; do
+            for package in "@drmaroc/hashtoll" "@drmaroc/hashtoll-react" "@drmaroc/hashtoll-angular" "@drmaroc/hashtoll-server"; do
               echo
               echo "**$package**"
               echo '```'
