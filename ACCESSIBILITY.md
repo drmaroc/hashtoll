@@ -89,7 +89,7 @@ requests against the expectations above, and review this document with each mino
 - **Slow devices wait longer.** Solving takes a few seconds, more on an older phone. The status says the check is
   running, but it does not show how far along it is.
 - **The visible widget comes from another project.** With `@drmaroc/hashtoll` alone, the visitor sees the
-  [ALTCHA](https://altcha.org) widget (version 3.9.0). Its accessibility is ALTCHA's: report barriers in it here too, so
+  [ALTCHA](https://altcha.org) widget (version 3.9.2). Its accessibility is ALTCHA's: report barriers in it here too, so
   we can pass them on or work around them.
 - **No automated accessibility checks.** The browser tests find elements by role, but no accessibility checker runs
   in CI.

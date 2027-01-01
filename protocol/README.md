@@ -3,7 +3,7 @@
 The contract between the server packages and the browser packages. A reader can implement either side from this page
 alone; the [test cases](test-cases) settle anything it leaves unclear.
 
-The format is the one the [ALTCHA](https://altcha.org) widget **3.9.0** uses natively (its "v2" challenge format),
+The format is the one the [ALTCHA](https://altcha.org) widget **3.9.2** uses natively (its "v2" challenge format),
 restricted to one algorithm, `PBKDF2/SHA-256`, so that a server needs nothing beyond its platform's standard
 cryptography. The browser packages pin that widget version; a new widget version is adopted only with this page and
 the test cases.

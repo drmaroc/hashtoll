@@ -30,7 +30,7 @@ with a form. The server side is the Spring Boot starter,
 [`@drmaroc/hashtoll-server`](https://www.npmjs.com/package/@drmaroc/hashtoll-server) on a JavaScript server, or any
 server that follows [the protocol](https://drmaroc.github.io/hashtoll/docs/protocol).
 
-The solving is done by the [ALTCHA](https://altcha.org) widget, pinned at version 3.9.0, the version the protocol
+The solving is done by the [ALTCHA](https://altcha.org) widget, pinned at version 3.9.2, the version the protocol
 follows. This package configures it for a self-hosted server: it fetches challenges from your server and sends nothing
 anywhere else.
 
