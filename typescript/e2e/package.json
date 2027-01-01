@@ -10,13 +10,13 @@
     "e2e": "playwright test"
   },
   "dependencies": {
-    "@angular/common": "22.3.3",
-    "@angular/compiler": "22.3.3",
-    "@angular/core": "22.3.3",
-    "@angular/forms": "22.3.3",
-    "@angular/platform-browser": "22.3.3",
-    "@angular/platform-server": "22.3.3",
-    "@angular/router": "22.3.3",
+    "@angular/common": "22.3.4",
+    "@angular/compiler": "22.3.4",
+    "@angular/core": "22.3.4",
+    "@angular/forms": "22.3.4",
+    "@angular/platform-browser": "22.3.4",
+    "@angular/platform-server": "22.3.4",
+    "@angular/router": "22.3.4",
     "@angular/ssr": "22.3.2",
     "@drmaroc/hashtoll": "0.0.0-development",
     "@drmaroc/hashtoll-react": "0.0.0-development",
@@ -28,7 +28,7 @@
   "devDependencies": {
     "@angular/build": "22.3.2",
     "@angular/cli": "22.3.2",
-    "@angular/compiler-cli": "22.3.3",
+    "@angular/compiler-cli": "22.3.4",
     "@playwright/test": "1.66.1",
     "typescript": "6.0.3",
     "vite": "8.4.5"
